@@ -12,11 +12,11 @@ class _TimetableDrawerState extends State<TimetableDrawer> {
   Widget build(BuildContext context) {
     return Drawer(child: ListView(
       children: <Widget>[
-        DrawerHeader(child: Text("とりあえずのMENU")),
-        ListTile(title: Text("カレンダー"), onTap: ()=>Navigator.pop(context),),
-        ListTile(title: Text("スケジュール"), onTap: ()=>Navigator.pop(context),),
+        DrawerHeader(child: Text("時間割のMENU")),
         ListTile(title: Text("時間割"), onTap: ()=>Navigator.pop(context),),
-        ListTile(title: Text("タスク一覧"), onTap: ()=>Navigator.pop(context),),
+        ListTile(title: Text("学期選択"), onTap: ()=>Navigator.pop(context),),
+        ListTile(title: Text("編集モード"), onTap: ()=>Navigator.pop(context),),
+        ListTile(title: Text("イベント絞り込み"), onTap: ()=>Navigator.pop(context),),
         UserAccountsDrawerHeader(accountName: Text("大空あかり"), accountEmail: Text("z2251503@std.kiis.ac.jp"))
       ],
     ),);
