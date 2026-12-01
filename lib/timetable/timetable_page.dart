@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/timetable/course_edit_dialog.dart';
+import 'package:flutter_minimal_learning/timetable/timetable_drawer.dart';
 
 enum ScheduleView {
   day,
@@ -163,6 +164,8 @@ class _TimetablePageState extends State<TimetablePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
+
+      endDrawer: TimetableDrawer(),
 
       body: applyLayout(
         Column(children: [

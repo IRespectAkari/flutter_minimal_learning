@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_minimal_learning/calendar/calendar_drawer.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
 import 'package:flutter_minimal_learning/calendar/calendar_grid_painter.dart';
@@ -215,6 +216,8 @@ class _CalendarPageState extends State<CalendarPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      endDrawer: CalendarDrawer(),
+
       body: SafeArea(
         left: false,
         right: false,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/todo/tag_search_header.dart';
+import 'package:flutter_minimal_learning/todo/todo_drawer.dart';
 import 'package:flutter_minimal_learning/todo/todo_list.dart';
 
 class TodoPage extends StatefulWidget {
@@ -54,6 +55,7 @@ class _TodoPageState extends State<TodoPage> {
 
 
     return Scaffold(
+      endDrawer: TodoDrawer(tasks: taskList, tags: widget.tags),
 
       body: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),

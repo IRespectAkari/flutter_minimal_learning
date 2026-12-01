@@ -289,6 +289,7 @@ class _MainPageState extends State<MainPage> {
     };
   }
 
+  // AppPageに応じたページを返す
   Widget buildPage(AppPage page) {
     return switch (page) {
       AppPage.todo => TodoPage(
@@ -378,24 +379,9 @@ class _MainPageState extends State<MainPage> {
         ],
         centerTitle: _selectedPage == AppPage.timetable,
       ),
-      drawer: Drawer(
-        elevation: 16,
-        child: Container(
-          color: Colors.blue,
-          child: ListView(
-            children: <Widget>[
-              DrawerHeader(child: Text("MENU")),
-              ListTile(title: Text("カレンダー"), onTap: ()=>Navigator.pop(context),),
-              ListTile(title: Text("スケジュール"), onTap: ()=>Navigator.pop(context),),
-              ListTile(title: Text("時間割"), onTap: ()=>Navigator.pop(context),),
-              ListTile(title: Text("タスク一覧"), onTap: ()=>Navigator.pop(context),),
-              UserAccountsDrawerHeader(accountName: Text("大空あかり"), accountEmail: Text("z2251503@std.kiis.ac.jp"))
-            ],
-          ),
-        ),
-      ),
 
-      endDrawer: Drawer(
+
+      drawer: Drawer(
         elevation: 16,
         child: Container(
           color: Colors.redAccent,

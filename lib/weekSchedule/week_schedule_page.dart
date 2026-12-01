@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/weekSchedule/day_column.dart';
+import 'package:flutter_minimal_learning/weekSchedule/week_schedule_drawer.dart';
 
 const double _timeRulerWidth = 32;
 
@@ -83,6 +84,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
 
     return Scaffold(
+      endDrawer: WeekScheduleDrawer(tasks: widget.tasks),
+
       body: SafeArea(
         child: Column(
           children: [
