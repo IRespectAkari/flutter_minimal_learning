@@ -342,7 +342,6 @@ class ScheduleEvent {
     this.isCourse = false,
   });
 
-  /// 月曜 = 0、火曜 = 1、...、金曜 = 4
   /// 日曜 = 0、月曜 = 1、...、土曜 = 6
   final int dayIndex;
 

@@ -1,21 +1,7 @@
-// import 'package:flutter/material.dart';
-//
-// class WeekSchedulePage extends StatelessWidget {
-//   const WeekSchedulePage({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return const Center(
-//       child: Text('週間スケジュールのページ'),
-//     );
-//   }
-// }
 
 import 'package:flutter/material.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/weekSchedule/day_column.dart';
-
-// import 'task_data.dart';
 
 const double _timeRulerWidth = 29;
 
@@ -39,51 +25,6 @@ class WeekSchedulePage extends StatelessWidget {
 
   // 仮の予定データ。後からタスク等のデータに置き換える。
   // static final events = convertTasks(initialTasks.cast<Task>());
-
-  // static const events = <_ScheduleEvent>[
-  //   _ScheduleEvent(
-  //     dayIndex: 0,
-  //     title: 'プログラミング',
-  //     startMinutes: 9 * 60,
-  //     endMinutes: 10 * 60 + 30,
-  //     color: Color(0xFFC8E6C9),
-  //   ),
-  //   _ScheduleEvent(
-  //     dayIndex: 0,
-  //     title: '課題',
-  //     startMinutes: 13 * 60,
-  //     endMinutes: 14 * 60,
-  //     color: Color(0xFFBBDEFB),
-  //   ),
-  //   _ScheduleEvent(
-  //     dayIndex: 1,
-  //     title: '宗教学',
-  //     startMinutes: 10 * 60 + 30,
-  //     endMinutes: 12 * 60,
-  //     color: Color(0xFFD1C4E9),
-  //   ),
-  //   _ScheduleEvent(
-  //     dayIndex: 2,
-  //     title: '情報ネットワーク入門',
-  //     startMinutes: 10 * 60 + 30,
-  //     endMinutes: 12 * 60,
-  //     color: Color(0xFFBBDEFB),
-  //   ),
-  //   _ScheduleEvent(
-  //     dayIndex: 3,
-  //     title: 'アルバイト',
-  //     startMinutes: 14 * 60,
-  //     endMinutes: 17 * 60,
-  //     color: Color(0xFFFFE0B2),
-  //   ),
-  //   _ScheduleEvent(
-  //     dayIndex: 4,
-  //     title: 'レポート作成',
-  //     startMinutes: 9 * 60,
-  //     endMinutes: 11 * 60,
-  //     color: Color(0xFFFFCDD2),
-  //   ),
-  // ];
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +80,7 @@ class WeekSchedulePage extends StatelessWidget {
               ],
             ),
 
-            // 時刻目盛りと月〜金を一緒に表示する領域
+            // 時刻目盛りと日〜土を一緒に表示する領域
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
