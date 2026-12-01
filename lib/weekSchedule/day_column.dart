@@ -1,4 +1,4 @@
-
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
@@ -24,6 +24,8 @@ class DayColumn extends StatefulWidget {
     required this.startMinutesLimit,
     required this.endMinutesLimit,
     required this.hours,
+    this.scrollController,
+    this.viewportHeight,
     this.snapMinutes = 15, // 何分単位でスナップするか（例: 15分）
     this.minDurationMinutes = 30, // 最小の予定時間（例: 30分）
   });
@@ -35,6 +37,8 @@ class DayColumn extends StatefulWidget {
   final int startMinutesLimit;
   final int endMinutesLimit;
   final int hours;
+  final ScrollController? scrollController;
+  final double? viewportHeight;
   final int snapMinutes;
   final int minDurationMinutes;
 
@@ -43,8 +47,21 @@ class DayColumn extends StatefulWidget {
 }
 
 class DayColumnState extends State<DayColumn> {
+  static const double _edgeThreshold = 48.0; // 上下端から何px以内に入ったら自動スクロールするか
+  static const double _maxAutoScrollSpeed = 10.0; // 1ティックあたりの最大移動px
+
   int? _dragAnchorMinutes; // 長押し開始時点の基準時刻（分）
   int? _dragCurrentMinutes; // 現在の指の位置の時刻（分）
+  double? _lastPointerDyInColumn;
+
+  Timer? _autoScrollTimer;
+  double _autoScrollDelta = 0.0;
+
+  @override
+  void dispose() {
+    _stopAutoScroll();
+    super.dispose();
+  }
 
   /// Y座標を表示範囲内の「分」に変換し、snapMinutes単位に丸める
   int _dyToSnappedMinutes(double dy) {
@@ -77,30 +94,117 @@ class DayColumnState extends State<DayColumn> {
     return (start, end);
   }
 
+  void _updateAutoScrollDirection(double pointerDyInColumn) {
+    final controller = widget.scrollController;
+    final viewportHeight = widget.viewportHeight;
+    if (controller == null ||
+        !controller.hasClients ||
+        viewportHeight == null ||
+        viewportHeight <= 0) {
+      _stopAutoScroll();
+      return;
+    }
+
+    // 画面表示枠（ビューポート）内のY座標に変換
+    final viewportY = pointerDyInColumn - controller.offset;
+
+    double delta = 0.0;
+    if (viewportY < _edgeThreshold) {
+      // 上端付近：上へスクロール（負のdelta）
+      final ratio = ((_edgeThreshold - viewportY) / _edgeThreshold).clamp(0.0, 1.0);
+      delta = -_maxAutoScrollSpeed * ratio;
+    } else if (viewportY > viewportHeight - _edgeThreshold) {
+      // 下端付近：下へスクロール（正のdelta）
+      final distanceFromBottom = viewportHeight - viewportY;
+      final ratio =
+      ((_edgeThreshold - distanceFromBottom) / _edgeThreshold).clamp(0.0, 1.0);
+      delta = _maxAutoScrollSpeed * ratio;
+    }
+
+    if (delta == 0.0) {
+      _stopAutoScroll();
+      return;
+    }
+
+    _autoScrollDelta = delta;
+    _autoScrollTimer ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      _performAutoScrollTick();
+    });
+  }
+
+  void _performAutoScrollTick() {
+    final controller = widget.scrollController;
+    if (!mounted || controller == null || !controller.hasClients) {
+      _stopAutoScroll();
+      return;
+    }
+
+    final position = controller.position;
+    final nextOffset = (position.pixels + _autoScrollDelta).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+
+    if ((nextOffset - position.pixels).abs() < 0.1) {
+      _stopAutoScroll();
+      return;
+    }
+
+    controller.jumpTo(nextOffset);
+
+    // スクロールが進んだ分、指の位置にある時刻も更新する
+    if (_lastPointerDyInColumn != null && _dragAnchorMinutes != null) {
+      final updatedMinutes = _dyToSnappedMinutes(_lastPointerDyInColumn!);
+      if (updatedMinutes != _dragCurrentMinutes) {
+        setState(() {
+          _dragCurrentMinutes = updatedMinutes;
+        });
+      }
+    }
+  }
+
+  void _stopAutoScroll() {
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = null;
+    _autoScrollDelta = 0.0;
+  }
+
   void _handleLongPressStart(LongPressStartDetails details) {
-    final minutes = _dyToSnappedMinutes(details.localPosition.dy);
+    final dy = details.localPosition.dy;
+    final minutes = _dyToSnappedMinutes(dy);
+    _lastPointerDyInColumn = dy;
+
     setState(() {
       _dragAnchorMinutes = minutes;
       _dragCurrentMinutes = minutes;
     });
+
+    _updateAutoScrollDirection(dy);
   }
 
   void _handleLongPressMoveUpdate(LongPressMoveUpdateDetails details) {
     if (_dragAnchorMinutes == null) return;
-    final minutes = _dyToSnappedMinutes(details.localPosition.dy);
-    if (minutes == _dragCurrentMinutes) return;
+    final dy = details.localPosition.dy;
+    _lastPointerDyInColumn = dy;
+    final minutes = _dyToSnappedMinutes(dy);
 
-    setState(() {
-      _dragCurrentMinutes = minutes;
-    });
+    _updateAutoScrollDirection(dy);
+
+    if (minutes != _dragCurrentMinutes) {
+      setState(() {
+        _dragCurrentMinutes = minutes;
+      });
+    }
   }
 
-  void _handleLongPressEnd(LongPressEndDetails details) {
+  void _finishLongPress() {
+    _stopAutoScroll();
     final range = _currentDraftRange();
 
     setState(() {
       _dragAnchorMinutes = null;
       _dragCurrentMinutes = null;
+      _lastPointerDyInColumn = null;
     });
 
     if (range == null) return;
@@ -111,6 +215,19 @@ class DayColumnState extends State<DayColumn> {
     );
 
     _navigateToCreateEventPage(draft);
+  }
+
+  void _handleLongPressEnd(LongPressEndDetails details) {
+    _finishLongPress();
+  }
+
+  void _handleLongPressCancel() {
+    _stopAutoScroll();
+    setState(() {
+      _dragAnchorMinutes = null;
+      _dragCurrentMinutes = null;
+      _lastPointerDyInColumn = null;
+    });
   }
 
   void _navigateToCreateEventPage(CreateEventDraft draft) {
@@ -195,6 +312,7 @@ class DayColumnState extends State<DayColumn> {
         onLongPressStart: _handleLongPressStart,
         onLongPressMoveUpdate: _handleLongPressMoveUpdate,
         onLongPressEnd: _handleLongPressEnd,
+        onLongPressCancel: _handleLongPressCancel,
         child: Stack(
           children: [
             Positioned.fill(
@@ -208,7 +326,6 @@ class DayColumnState extends State<DayColumn> {
                   event.endMinutes > widget.startMinutesLimit && event.startMinutes < widget.endMinutesLimit,
                 )
                 .map(_buildEventItem),
-
             ?dragPreview,
           ],
         ),

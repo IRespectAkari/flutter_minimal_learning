@@ -136,48 +136,133 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
                   _syncInitialScrollIfNeeded(viewportHeight, hourHeight);
 
-                  return SingleChildScrollView(
-                    controller: _verticalScrollController,
-                    child: SizedBox(
-                      height: scheduleHeight,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 左側の時刻目盛り（0時〜24時）
-                          _TimeRuler(
-                            hourHeight: hourHeight,
-                            scheduleHeight: scheduleHeight,
-                          ),
+                  return _buildSingleChildScrollView(scheduleHeight, hourHeight, events, pixelsPerMinute);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                          // 日〜土の7列
-                          Expanded(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (int dayIndex = 0;
-                                dayIndex < weekdays.length;
-                                dayIndex++)
-                                  Expanded(
-                                    child: DayColumn(
-                                      events: events
-                                          .where((e) => e.dayIndex == dayIndex)
-                                          .toList(),
-                                      hourHeight: hourHeight,
-                                      scheduleHeight: scheduleHeight,
-                                      pixelsPerMinute: pixelsPerMinute,
-                                      startMinutesLimit: _startMinutesLimit,
-                                      endMinutesLimit: _endMinutesLimit,
-                                      hours: _hours,
-                                    ),
+  SingleChildScrollView _buildSingleChildScrollView(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute) {
+    return SingleChildScrollView(
+                  controller: _verticalScrollController,
+                  child: SizedBox(
+                    height: scheduleHeight,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 左側の時刻目盛り（0時〜24時）
+                        _TimeRuler(
+                          hourHeight: hourHeight,
+                          scheduleHeight: scheduleHeight,
+                        ),
+
+                        // 日〜土の7列
+                        Expanded(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (int dayIndex = 0;
+                              dayIndex < weekdays.length;
+                              dayIndex++)
+                                Expanded(
+                                  child: DayColumn(
+                                    events: events
+                                        .where((e) => e.dayIndex == dayIndex)
+                                        .toList(),
+                                    hourHeight: hourHeight,
+                                    scheduleHeight: scheduleHeight,
+                                    pixelsPerMinute: pixelsPerMinute,
+                                    startMinutesLimit: _startMinutesLimit,
+                                    endMinutesLimit: _endMinutesLimit,
+                                    hours: _hours,
                                   ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+  }
+
+  bool _isSnappingScroll = false;
+
+  void _handleScrollEnd(double hourHeight) {
+    if (_isSnappingScroll || !_verticalScrollController.hasClients) return;
+
+    final position = _verticalScrollController.position;
+    final currentOffset = position.pixels;
+
+    // 最寄りの「1時間（hourHeight）」単位のインデックスを計算
+    final nearestHourIndex = (currentOffset / hourHeight).round();
+    final targetOffset = (nearestHourIndex * hourHeight).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+
+    // すでにほぼピッタリ合っている場合はアニメーションしない
+    if ((currentOffset - targetOffset).abs() < 0.5) return;
+
+    _isSnappingScroll = true;
+    _verticalScrollController
+        .animateTo(
+      targetOffset,
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOutCubic,
+    )
+        .whenComplete(() {
+      _isSnappingScroll = false;
+    });
+  }
+
+  Widget _buildNotifications(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute){
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: (notification) {
+        _handleScrollEnd(hourHeight);
+        return false;
+      },
+      child: _buildSingleChildScrollView2(scheduleHeight, hourHeight, events, pixelsPerMinute),
+    )
+  }
+
+  SingleChildScrollView _buildSingleChildScrollView2(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute) {
+    return SingleChildScrollView(
+      controller: _verticalScrollController,
+      child: SizedBox(
+        height: scheduleHeight,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _TimeRuler(
+              hourHeight: hourHeight,
+              scheduleHeight: scheduleHeight,
+            ),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int dayIndex = 0; dayIndex < weekdays.length; dayIndex++)
+                    Expanded(
+                      child: DayColumn(
+                        events: events
+                            .where((e) => e.dayIndex == dayIndex)
+                            .toList(),
+                        hourHeight: hourHeight,
+                        scheduleHeight: scheduleHeight,
+                        pixelsPerMinute: pixelsPerMinute,
+                        startMinutesLimit: _startMinutesLimit,
+                        endMinutesLimit: _endMinutesLimit,
+                        hours: _hours,
+                        scrollController: _verticalScrollController,
+                        viewportHeight: widget.viewportHeight,
                       ),
                     ),
-                  );
-                },
+                ],
               ),
             ),
           ],
