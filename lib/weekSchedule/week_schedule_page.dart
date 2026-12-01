@@ -33,7 +33,7 @@ class WeekSchedulePage extends StatelessWidget {
     required this.tasks,
   });
 
-  static const weekdays = ['月', '火', '水', '木', '金'];
+  static const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
   // 仮の予定データ。後からタスク等のデータに置き換える。
   // static final events = convertTasks(initialTasks.cast<Task>());
@@ -246,7 +246,20 @@ class _DayColumn extends StatelessWidget {
   final double scheduleHeight;
   final double pixelsPerMinute;
 
-  @override
+  // イベントのポジションを決めて返す関数
+  Widget _buildPositionedEvent(ScheduleEvent event){
+    final int eventTop    = event.startMinutes.clamp(_startMinutes, _endMinutes);
+    final int eventBottom = event.endMinutes.clamp(_startMinutes, _endMinutes);
+
+    return Positioned(
+      top: (eventTop - _startMinutes) * pixelsPerMinute,
+      height: (eventBottom - eventTop) * pixelsPerMinute,
+      left: 2,
+      right: 2,
+      child: _EventCard(event: event),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -254,34 +267,15 @@ class _DayColumn extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: CustomPaint(
-              painter: _GridPainter(hourHeight: hourHeight),
-            ),
+            child: CustomPaint(painter: _GridPainter(hourHeight: hourHeight)),
           ),
 
           // 時刻から位置・高さを計算してイベントを配置する。
-          for (final event in events)
-            if (event.endMinutes > _startMinutes &&
-                event.startMinutes < _endMinutes)
-              Positioned(
-                top: (
-                    (event.startMinutes < _startMinutes
-                        ? _startMinutes
-                        : event.startMinutes) -
-                        _startMinutes
-                ) * pixelsPerMinute,
-                height: (
-                    (event.endMinutes > _endMinutes
-                        ? _endMinutes
-                        : event.endMinutes) -
-                        (event.startMinutes < _startMinutes
-                            ? _startMinutes
-                            : event.startMinutes)
-                ) * pixelsPerMinute,
-                left: 2,
-                right: 2,
-                child: _EventCard(event: event),
-              ),
+          ...events
+            .where((event) {
+              return event.endMinutes > _startMinutes && event.startMinutes < _endMinutes;
+            })
+            .map((event) => _buildPositionedEvent(event)),
         ],
       ),
     );
