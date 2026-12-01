@@ -1,19 +1,21 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/weekSchedule/day_column.dart';
 
-const double _timeRulerWidth = 29;
+const double _timeRulerWidth = 32;
 
-const int _startHourLimit = 8;
-const int _endHourLimit = 18;
+const int _startHourLimit = 0;
+const int _endHourLimit = 24;
 
-const int _startMinutesLimit = _startHourLimit * 60;
-const int _endMinutesLimit = _endHourLimit * 60;
-const int _hours = _endHourLimit - _startHourLimit;
+const int _startMinutesLimit = _startHourLimit * 60; // 0
+const int _endMinutesLimit = _endHourLimit * 60; // 1440
+const int _hours = _endHourLimit - _startHourLimit; // 24
+
+const int _initialStartHour = 8; // 初期スクロール位置: 8時
+const int _initialVisibleHours = 10; // 初期表示で見せる時間幅: 8時〜18時（10時間分）
 
 /// 週間スケジュール画面
-class WeekSchedulePage extends StatelessWidget {
+class WeekSchedulePage extends StatefulWidget {
   final List<Task> tasks;
 
   const WeekSchedulePage({
@@ -21,28 +23,70 @@ class WeekSchedulePage extends StatelessWidget {
     required this.tasks,
   });
 
+  @override
+  State<WeekSchedulePage> createState() => _WeekSchedulePageState();
+}
+
+class _WeekSchedulePageState extends State<WeekSchedulePage> {
   static const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
-  // 仮の予定データ。後からタスク等のデータに置き換える。
-  // static final events = convertTasks(initialTasks.cast<Task>());
+  late final ScrollController _verticalScrollController;
+  double? _lastViewportHeight;
+  bool _hasAppliedInitialScroll = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _verticalScrollController = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _verticalScrollController.dispose();
+    super.dispose();
+  }
+
+  /// レイアウト確定後に初期表示（8時）へスクロール位置を合わせる
+  void _syncInitialScrollIfNeeded(double viewportHeight, double hourHeight) {
+    if (_hasAppliedInitialScroll && _lastViewportHeight == viewportHeight) {
+      return;
+    }
+    _lastViewportHeight = viewportHeight;
+
+    final targetOffset = (_initialStartHour - _startHourLimit) * hourHeight;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_verticalScrollController.hasClients) return;
+      final position = _verticalScrollController.position;
+      final clampedOffset = targetOffset.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if ((position.pixels - clampedOffset).abs() > 0.5) {
+        _verticalScrollController.jumpTo(clampedOffset);
+      }
+      _hasAppliedInitialScroll = true;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final events = convertTasks(tasks);
+    final events = convertTasks(widget.tasks);
 
-    // 今週の日曜日を求める。
+    // 今週の日曜日を求める（DateTime.weekday: 月=1..日=7 なので日曜=0に変換）
     final today = DateTime.now();
+    final sundayOffset = today.weekday % 7;
     final sunday = DateTime(
       today.year,
       today.month,
-      today.day - today.weekday,
+      today.day - sundayOffset,
     );
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            // 固定表示する曜日・日付ヘッダー
+            // 固定表示する曜日・日付ヘッダー（縦スクロールの邪魔をしないよう上部に固定）
             Row(
               children: [
                 const SizedBox(width: _timeRulerWidth),
@@ -66,7 +110,7 @@ class WeekSchedulePage extends StatelessWidget {
                             weekdays[i],
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 10
+                              fontSize: 10,
                             ),
                           ),
                           Text(
@@ -80,36 +124,40 @@ class WeekSchedulePage extends StatelessWidget {
               ],
             ),
 
-            // 時刻目盛りと日〜土を一緒に表示する領域
+            // 時刻目盛り（0〜24時）と日〜土の7列を一緒に縦スクロールする領域
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  // 曜日ヘッダーを除いた領域を10時間で分割する
-                  final scheduleHeight = constraints.maxHeight;
-                  final hourHeight = scheduleHeight / _hours;
+                  final viewportHeight = constraints.maxHeight;
+                  // 画面の高さを「初期表示で見せたい10時間分（8〜18時）」として1時間の高さを算出
+                  final hourHeight = viewportHeight / _initialVisibleHours;
+                  final scheduleHeight = hourHeight * _hours;
                   final pixelsPerMinute = hourHeight / 60;
 
+                  _syncInitialScrollIfNeeded(viewportHeight, hourHeight);
+
                   return SingleChildScrollView(
+                    controller: _verticalScrollController,
                     child: SizedBox(
                       height: scheduleHeight,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // 左側の時刻目盛り
+                          // 左側の時刻目盛り（0時〜24時）
                           _TimeRuler(
                             hourHeight: hourHeight,
                             scheduleHeight: scheduleHeight,
                           ),
 
-                          // 5曜日を1つの横並び領域にする。
-                          // 月〜金の予定列
+                          // 日〜土の7列
                           Expanded(
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                for (int dayIndex = 0; dayIndex < weekdays.length; dayIndex++)
+                                for (int dayIndex = 0;
+                                dayIndex < weekdays.length;
+                                dayIndex++)
                                   Expanded(
-                                    /// 曜日ごとの予定列
                                     child: DayColumn(
                                       events: events
                                           .where((e) => e.dayIndex == dayIndex)
@@ -139,7 +187,7 @@ class WeekSchedulePage extends StatelessWidget {
   }
 }
 
-/// 左側の時刻目盛り
+/// 左側の時刻目盛り（0時〜24時）
 class _TimeRuler extends StatelessWidget {
   const _TimeRuler({
     required this.hourHeight,
@@ -159,12 +207,13 @@ class _TimeRuler extends StatelessWidget {
           for (int hour = _startHourLimit; hour <= _endHourLimit; hour++)
             Positioned(
               top: hour == _startHourLimit
-                  ? 0 : hour == _endHourLimit
-                  ? scheduleHeight - 14 : (hour - _startHourLimit) * hourHeight - 7,
+                  ? 0
+                  : hour == _endHourLimit
+                  ? (scheduleHeight - 14).clamp(0.0, double.infinity)
+                  : (hour - _startHourLimit) * hourHeight - 7,
               left: 0,
               right: 4,
               child: Text(
-                // '$hour:00',
                 '$hour時',
                 textAlign: TextAlign.right,
                 style: const TextStyle(
@@ -178,9 +227,3 @@ class _TimeRuler extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
