@@ -343,6 +343,7 @@ class ScheduleEvent {
   });
 
   /// 月曜 = 0、火曜 = 1、...、金曜 = 4
+  /// 日曜 = 0、月曜 = 1、...、土曜 = 6
   final int dayIndex;
 
   final String title;
@@ -371,7 +372,7 @@ List<ScheduleEvent> convertTasks(List<Task> tasks) {
   return [
     for (var i = 0; i < tasks.length; i++)
       ScheduleEvent(
-        dayIndex: tasks[i].startTime.weekday - 1,
+        dayIndex: tasks[i].startTime.weekday,
         title: tasks[i].title,
         startMinutes:
         tasks[i].startTime.hour * 60 + tasks[i].startTime.minute,

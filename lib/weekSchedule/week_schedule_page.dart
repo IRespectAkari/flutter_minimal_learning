@@ -89,12 +89,12 @@ class WeekSchedulePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final events = convertTasks(tasks);
 
-    // 今週の月曜日を求める。
+    // 今週の日曜日を求める。
     final today = DateTime.now();
-    final monday = DateTime(
+    final sunday = DateTime(
       today.year,
       today.month,
-      today.day - today.weekday + 1,
+      today.day - today.weekday,
     );
 
     return Scaffold(
@@ -129,7 +129,7 @@ class WeekSchedulePage extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${monday.add(Duration(days: i)).day}日',
+                            '${sunday.add(Duration(days: i)).day}日',
                             style: const TextStyle(fontSize: 12),
                           ),
                         ],
