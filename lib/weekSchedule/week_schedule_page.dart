@@ -136,7 +136,9 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
                   _syncInitialScrollIfNeeded(viewportHeight, hourHeight);
 
-                  return _buildSingleChildScrollView(scheduleHeight, hourHeight, events, pixelsPerMinute);
+                  // return _buildSingleChildScrollView(scheduleHeight, hourHeight, events, pixelsPerMinute);
+                  // return _buildSingleChildScrollView2(scheduleHeight, hourHeight, events, pixelsPerMinute, viewportHeight);
+                  return _buildNotifications(scheduleHeight, hourHeight, events, pixelsPerMinute, viewportHeight);
                 },
               ),
             ),
@@ -220,17 +222,17 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     });
   }
 
-  Widget _buildNotifications(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute){
+  Widget _buildNotifications(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute, double viewportHeight){
     return NotificationListener<ScrollEndNotification>(
       onNotification: (notification) {
         _handleScrollEnd(hourHeight);
         return false;
       },
-      child: _buildSingleChildScrollView2(scheduleHeight, hourHeight, events, pixelsPerMinute),
-    )
+      child: _buildSingleChildScrollView2(scheduleHeight, hourHeight, events, pixelsPerMinute, viewportHeight),
+    );
   }
 
-  SingleChildScrollView _buildSingleChildScrollView2(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute) {
+  SingleChildScrollView _buildSingleChildScrollView2(double scheduleHeight, double hourHeight, List<ScheduleEvent> events, double pixelsPerMinute, double viewportHeight) {
     return SingleChildScrollView(
       controller: _verticalScrollController,
       child: SizedBox(
@@ -259,7 +261,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                         endMinutesLimit: _endMinutesLimit,
                         hours: _hours,
                         scrollController: _verticalScrollController,
-                        viewportHeight: widget.viewportHeight,
+                        viewportHeight: viewportHeight,
                       ),
                     ),
                 ],
