@@ -1,6 +1,30 @@
 import 'package:flutter/material.dart';
 
-class OptionPage extends StatelessWidget {
+enum DrawerMode {
+  swipe(
+    "スワイプで開く",
+    "画面端からスワイプして開閉する。Androidではシステム操作と競合する可能性がある。iPhoneでは推奨",
+    Icons.swipe_left_alt_outlined,
+  ),
+  button(
+      "ボタンで開く",
+      "AppBar等に開閉ボタンを設置する。Android・iOSで安定する。",
+      Icons.square
+  ),
+  both(
+      "両方",
+      "スワイプとボタンを併用する。Androidでは画面端の操作に制約がある。",
+      Icons.square_foot
+  );
+
+  final String title;
+  final String subtitle;
+  final IconData iconData;
+
+  const DrawerMode(this.title, this.subtitle, this.iconData);
+}
+
+class OptionPage extends StatefulWidget {
   const OptionPage({
     super.key,
     required this.onResetDatabase,
@@ -10,6 +34,12 @@ class OptionPage extends StatelessWidget {
   final Future<void> Function() onResetDatabase;
   final Future<bool> Function() onLoadInitialData;
 
+  @override
+  State<OptionPage> createState() => _OptionPageState();
+}
+
+class _OptionPageState extends State<OptionPage> {
+  DrawerMode? _drawerMode = DrawerMode.button;
 
   // SnackBar表示
   void _showMessage(BuildContext context, String message) {
@@ -17,7 +47,6 @@ class OptionPage extends StatelessWidget {
       SnackBar(content: Text(message)),
     );
   }
-
 
   // DBリセット確認
   Future<void> _resetDatabase(BuildContext context) async {
@@ -50,7 +79,7 @@ class OptionPage extends StatelessWidget {
     if (confirmed != true) return;
 
     try {
-      await onResetDatabase();
+      await widget.onResetDatabase();
 
       if (!context.mounted) return;
 
@@ -61,7 +90,6 @@ class OptionPage extends StatelessWidget {
       _showMessage(context, 'リセットに失敗しました: $e');
     }
   }
-
 
   // サンプルデータ読み込み確認
   Future<void> _loadInitialData(BuildContext context) async {
@@ -89,7 +117,7 @@ class OptionPage extends StatelessWidget {
     if (confirmed != true) return;
 
     try {
-      final inserted = await onLoadInitialData();
+      final inserted = await widget.onLoadInitialData();
 
       if (!context.mounted) return;
 
@@ -105,7 +133,6 @@ class OptionPage extends StatelessWidget {
       _showMessage(context, '読み込みに失敗しました: $e');
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +214,72 @@ class OptionPage extends StatelessWidget {
               ],
             ),
           ),
+
+          const SizedBox(height: 24),
+
+          // ドロワー表示設定
+          Text(
+            'ドロワー表示設定',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+
+          const SizedBox(height: 8),
+
+          Card(
+            child: RadioGroup<DrawerMode>(
+              groupValue: _drawerMode,
+              onChanged: _changeDrawerMode,
+              child: Column(
+                children: [
+                  // スワイプで開く
+                  RadioListTile(
+                    secondary: Icon(DrawerMode.swipe.iconData),
+                    activeColor: Colors.blue,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(DrawerMode.swipe.title),
+                    subtitle: Text(DrawerMode.swipe.subtitle),
+                    value: DrawerMode.swipe,
+                    enabled: false,
+                  ),
+
+                  Divider(height: 1),
+
+                  // ボタンで開く
+                  RadioListTile(
+                    secondary: Icon(DrawerMode.button.iconData),
+                    activeColor: Colors.blue,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(DrawerMode.button.title),
+                    subtitle: Text(DrawerMode.button.subtitle),
+                    value: DrawerMode.button,
+                    enabled: false,
+                  ),
+
+                  Divider(height: 1),
+
+                  // 両方
+                  RadioListTile(
+                    secondary: Icon(DrawerMode.both.iconData),
+                    activeColor: Colors.blue,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(DrawerMode.both.title),
+                    subtitle: Text(DrawerMode.both.subtitle),
+                    value: DrawerMode.both,
+                    enabled: false,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  void _changeDrawerMode(DrawerMode? mode) {
+    setState(() {
+      _drawerMode = mode;
+    });
   }
 }
 
