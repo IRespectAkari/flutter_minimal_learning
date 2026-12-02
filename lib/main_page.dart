@@ -57,7 +57,7 @@ class _MainPageState extends State<MainPage> {
     await _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutSine,
+      curve: Curves.easeIn,
     );
 
     _isAnimatingByTap = false;
@@ -401,6 +401,8 @@ class _MainPageState extends State<MainPage> {
       // drawerEdgeDragWidth: 40.0,
 
       body: PageView(
+        physics: const FastPageScrollPhysics(),
+
         controller: _pageController,
         onPageChanged: (index) {
           if (!_isAnimatingByTap) {
@@ -451,4 +453,21 @@ class _MainPageState extends State<MainPage> {
                ),
     );
   }
+}
+
+
+class FastPageScrollPhysics extends PageScrollPhysics {
+  const FastPageScrollPhysics({super.parent});
+
+  @override
+  FastPageScrollPhysics applyTo(ScrollPhysics? ancestor) {
+    return FastPageScrollPhysics(parent: buildParent(ancestor));
+  }
+
+  @override
+  SpringDescription get spring => SpringDescription.withDampingRatio(
+    mass: 0.5,        // 質量（小さくすると初速が速くなる）
+    stiffness: 1000.0, // バネの硬さ（大きいほど移動が速い）
+    ratio: 1.0,       // 減衰比（1.0にすると揺れ戻しゼロでピタッと止まる）
+  );
 }
