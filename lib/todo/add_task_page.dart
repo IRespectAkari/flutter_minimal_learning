@@ -20,7 +20,8 @@ class AddTaskPage extends StatefulWidget {
 }
 
 class _AddTaskPageState extends State<AddTaskPage> {
-  final controller = TextEditingController();
+  final titleController = TextEditingController();
+  final descriptionController = TextEditingController();
   late DateTime _startTime;
   late DateTime _endTime;
   late bool _isAllDay;
@@ -36,7 +37,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     _draftTask = widget.initialTask?.copyWith() ?? Task.draft();
 
     // Taskからフォームの初期値を取得
-    controller.text = _draftTask.title;
+    titleController.text = _draftTask.title;
     _startTime = _draftTask.startTime;
     _endTime = _draftTask.endTime;
     _isAllDay = widget.initialTask?.isAllDay ?? false;
@@ -99,7 +100,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
           child: Column(
             children: [
               TextField(
-                controller: controller,
+                controller: titleController,
                 decoration: const InputDecoration( labelText: 'タスク名' ),
               ),
               SwitchListTile(
@@ -156,6 +157,11 @@ class _AddTaskPageState extends State<AddTaskPage> {
               ),
               // ],
 
+              TextField(
+                controller: descriptionController,
+                decoration: const InputDecoration( labelText: "詳細" ),
+              ),
+
               Text("タグ一覧"),
               _tags(),
 
@@ -164,7 +170,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
               ElevatedButton(
                 onPressed: () {
                   final task = _draftTask.copyWith(
-                    title: controller.text,
+                    title: titleController.text,
+                    description: descriptionController.text,
                     startTime: _startTime,
                     endTime: _endTime,
                     isAllDay: _isAllDay,
