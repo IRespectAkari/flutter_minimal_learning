@@ -169,9 +169,9 @@ class _TimetablePageState extends State<TimetablePage> {
 
       body: applyLayout(
         Column(children: [
-          wrapSizedBox(_scheduleHeader()),
+          wrapInfinitySizedBox(_scheduleHeader()),
 
-          if(_viewMode == ScheduleView.day) wrapSizedBox(_viewModeSelector()),
+          if(_viewMode == ScheduleView.day) wrapInfinitySizedBox(_viewModeSelector()),
 
           Expanded(
             child: (_viewMode == ScheduleView.week)
@@ -193,7 +193,7 @@ class _TimetablePageState extends State<TimetablePage> {
     return child;
   }
 
-  Widget wrapSizedBox(Widget child) {
+  Widget wrapInfinitySizedBox(Widget child) {
     return SizedBox(
       width: double.infinity,
       child: child,
