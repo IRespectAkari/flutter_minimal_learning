@@ -179,7 +179,7 @@ class _TimetablePageState extends State<TimetablePage> {
           ),
         ],),
         [
-          (child) => Padding(padding: const EdgeInsets.all(12), child: child),
+          (child) => Padding(padding: const EdgeInsets.all(8), child: child),
           (child) => SafeArea(child: child),
         ]
       ),
@@ -210,7 +210,7 @@ class _TimetablePageState extends State<TimetablePage> {
       [
         (child) => Expanded(child: child),
         (child) => Align(alignment: Alignment.topCenter, child: child),
-        (child) => FractionallySizedBox(heightFactor: 0.7, widthFactor: 1, child: child),
+        (child) => FractionallySizedBox(heightFactor: 0.8, widthFactor: 1, child: child),
       ]
     );
   }
@@ -225,14 +225,14 @@ class _TimetablePageState extends State<TimetablePage> {
                 Column(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Text("${periodTimes[period][0]}:${_minToStr(periodTimes[period][1])}"),
+                    // Text("${periodTimes[period][0]}:${_minToStr(periodTimes[period][1])}"),
                     Text("${period+1}限"),
-                    Text("${periodTimes[period][2]}:${_minToStr(periodTimes[period][3])}"),
+                    // Text("${periodTimes[period][2]}:${_minToStr(periodTimes[period][3])}"),
                   ]
                 ),
                 [
                   (child) => Center(child: child),
-                  (child) => SizedBox(width: 35, child: child),
+                  // (child) => SizedBox(width: 35, child: child),
                 ]
               ),
 
