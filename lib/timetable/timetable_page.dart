@@ -200,9 +200,9 @@ class _TimetablePageState extends State<TimetablePage> {
     );
   }
 
-  String _minToStr(int minute){
-    return "$minute".padRight(2, "0");
-  }
+  // String _minToStr(int minute){
+  //   return "$minute".padRight(2, "0");
+  // }
 
   Widget _fiveByFive(){
     return applyLayout(
