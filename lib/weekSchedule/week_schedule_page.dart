@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/weekSchedule/day_column.dart';
 import 'package:flutter_minimal_learning/weekSchedule/week_schedule_drawer.dart';
@@ -35,11 +36,27 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   double? _lastViewportHeight;
   bool _hasAppliedInitialScroll = false;
 
+  bool _isShowWeekend = true;// 読込完了前にbuild()してクラッシュするのを防ぐ為
+  bool _settingsLoaded = false;
+
   @override
   void initState() {
     super.initState();
     _verticalScrollController = ScrollController();
+    _loadSettings();
   }
+
+  Future<void> _loadSettings() async {
+    final showWeekend = await getShowWeekend();
+
+    if (!mounted) return;
+
+    setState(() {
+      _isShowWeekend = showWeekend;
+      _settingsLoaded = true;
+    });
+  }
+
 
   @override
   void dispose() {
@@ -70,6 +87,17 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     });
   }
 
+  /// ドロワーでの表示設定の更新を受け付ける
+  Future<void> _onShowWeekendChanged(bool value) async {
+    // ① 画面上の状態を先に変更する
+    setState(() {
+      _isShowWeekend = value;
+    });
+
+    // ② SharedPreferencesに保存する
+    await setShowWeekend(value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final events = convertTasks(widget.tasks);
@@ -84,48 +112,21 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
 
     return Scaffold(
-      endDrawer: WeekScheduleDrawer(tasks: widget.tasks),
+      // endDrawer: WeekScheduleDrawer(
+      //   tasks: widget.tasks,
+      //   _onShowWeekendChanged: _onShowWeekendChanged
+      // ),
+      endDrawer: WeekScheduleDrawer(
+        isShowWeekend: _isShowWeekend,
+        isSettingsLoaded: _settingsLoaded,
+        onShowWeekendChange: _onShowWeekendChanged
+      ),
 
       body: SafeArea(
         child: Column(
           children: [
             // 固定表示する曜日・日付ヘッダー（縦スクロールの邪魔をしないよう上部に固定）
-            Row(
-              children: [
-                const SizedBox(width: _timeRulerWidth),
-                for (int i = 0; i < weekdays.length; i++)
-                  Expanded(
-                    child: Container(
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF3F5F7),
-                        border: Border(
-                          bottom: BorderSide(
-                            color: Color(0xFFD0D5DA),
-                          ),
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            weekdays[i],
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                            ),
-                          ),
-                          Text(
-                            '${sunday.add(Duration(days: i)).day}日',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            _buildDayHeader(sunday),
 
             // 時刻目盛り（0〜24時）と日〜土の7列を一緒に縦スクロールする領域
             Expanded(
@@ -153,29 +154,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                           ),
 
                           // 日〜土の7列
-                          Expanded(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (int dayIndex = 0;
-                                dayIndex < weekdays.length;
-                                dayIndex++)
-                                  Expanded(
-                                    child: DayColumn(
-                                      events: events
-                                          .where((e) => e.dayIndex == dayIndex)
-                                          .toList(),
-                                      hourHeight: hourHeight,
-                                      scheduleHeight: scheduleHeight,
-                                      pixelsPerMinute: pixelsPerMinute,
-                                      startMinutesLimit: _startMinutesLimit,
-                                      endMinutesLimit: _endMinutesLimit,
-                                      hours: _hours,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
+                          _buildDayColumn(events, hourHeight, scheduleHeight, pixelsPerMinute),
                         ],
                       ),
                     ),
