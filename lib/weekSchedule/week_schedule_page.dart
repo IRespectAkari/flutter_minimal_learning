@@ -167,6 +167,73 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
       ),
     );
   }
+
+  Widget _buildDayHeader(DateTime sunday) {
+    int startIndex = _isShowWeekend ? 0 : 1;
+    int endIndex = _isShowWeekend ? weekdays.length : weekdays.length - 1;
+
+    return Row(
+      children: [
+        const SizedBox(width: _timeRulerWidth),
+        for (int i = startIndex; i < endIndex; i++)
+          Expanded(
+            child: Container(
+              height: 36,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3F5F7),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Color(0xFFD0D5DA),
+                  ),
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    weekdays[i],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                  ),
+                  Text(
+                    '${sunday.add(Duration(days: i)).day}日',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDayColumn(List<ScheduleEvent> events, double hourHeight, double scheduleHeight, double pixelsPerMinute) {
+    int startIndex = _isShowWeekend ? 0 : 1;
+    int endIndex = _isShowWeekend ? weekdays.length : weekdays.length - 1;
+
+    return Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (int dayIndex = startIndex; dayIndex < endIndex; dayIndex++)
+            Expanded(
+              child: DayColumn(
+                events: events.where((e) => e.dayIndex == dayIndex).toList(),
+                hourHeight: hourHeight,
+                scheduleHeight: scheduleHeight,
+                pixelsPerMinute: pixelsPerMinute,
+                startMinutesLimit: _startMinutesLimit,
+                endMinutesLimit: _endMinutesLimit,
+                hours: _hours,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// 左側の時刻目盛り（0時〜24時）
