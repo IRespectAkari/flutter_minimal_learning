@@ -1,0 +1,42 @@
+PS C:\IntellijIDEA\Flutter_minimal_learning> flutter doctor -v
+[√] Flutter (Channel stable, 3.44.1, on Microsoft Windows [Version 10.0.26300.9974], locale ja-JP) [222ms]
+    • Flutter version 3.44.1 on channel stable at C:\Users\x10as\dev\flutter
+    • Upstream repository https://github.com/flutter/flutter.git
+    • Framework revision 924134a44c (6 months ago), 2026-05-29 12:13:22 -0400
+    • Engine revision c416acfeb8
+    • Dart version 3.12.1
+    • DevTools version 2.57.0
+    • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-native-assets, enable-swift-package-manager, omit-legacy-version-file,
+      enable-lldb-debugging, enable-uiscene-migration
+
+[√] Windows Version (Windows 11 or higher, 26H2, 2009) [688ms]
+
+[√] Android toolchain - develop for Android devices (Android SDK version 36.1.0) [2.3s]
+    • Android SDK at C:\Users\x10as\AppData\Local\Android\Sdk
+    • Emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)
+    • Platform android-36.1, build-tools 36.1.0
+    • ANDROID_HOME = C:\Users\x10as\AppData\Local\Android\Sdk
+    • Java binary at: C:\Program Files\Android\Android Studio\jbr\bin\java
+      This is the JDK bundled with the latest Android Studio installation on this machine.
+      To manually set the JDK path, use: `flutter config --jdk-dir="path/to/jdk"`.
+    • Java version OpenJDK Runtime Environment (build 21.0.10+-14961533-b1163.108)
+    • All Android licenses accepted.
+
+[√] Chrome - develop for the web [70ms]
+    • Chrome at C:\Program Files\Google\Chrome\Application\chrome.exe
+
+[√] Visual Studio - develop Windows apps (Visual Studio Community 2026 18.6.2) [69ms]
+    • Visual Studio at C:\Program Files\Microsoft Visual Studio\18\Community
+    • Visual Studio Community 2026 version 18.6.11822.322
+    • Windows 10 SDK version 10.0.26100.0
+
+[√] Connected device (4 available) [452ms]
+    • SM S901E (mobile) • emulator-5554 • android-x64    • Android 11 (API 30)
+    • Windows (desktop) • windows       • windows-x64    • Microsoft Windows [Version 10.0.26300.9974]
+    • Chrome (web)      • chrome        • web-javascript • Google Chrome 158.0.8127.38
+    • Edge (web)        • edge          • web-javascript • Microsoft Edge 158.0.4370.33
+
+[√] Network resources [510ms]
+    • All expected network resources are available.
+
+• No issues found!
