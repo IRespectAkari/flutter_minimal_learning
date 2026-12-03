@@ -457,17 +457,41 @@ class _MainPageState extends State<MainPage> {
 
 
 class FastPageScrollPhysics extends PageScrollPhysics {
-  const FastPageScrollPhysics({super.parent});
+  const FastPageScrollPhysics({
+    super.parent,
+    this.mass = 0.5,
+    this.stiffness = 1000.0,
+    this.ratio = 1.0,
+  });
+
+  final double mass;
+  final double stiffness;
+  final double ratio;
 
   @override
   FastPageScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return FastPageScrollPhysics(parent: buildParent(ancestor));
+    return FastPageScrollPhysics(
+      parent: buildParent(ancestor),
+      mass: mass,
+      stiffness: stiffness,
+      ratio: ratio,
+    );
   }
 
   @override
-  SpringDescription get spring => SpringDescription.withDampingRatio(
-    mass: 0.5,        // 質量（小さくすると初速が速くなる）
-    stiffness: 1000.0, // バネの硬さ（大きいほど移動が速い）
-    ratio: 1.0,       // 減衰比（1.0にすると揺れ戻しゼロでピタッと止まる）
-  );
+  SpringDescription get spring {
+    return SpringDescription.withDampingRatio(
+      mass: mass,
+      stiffness: stiffness,
+      ratio: ratio,
+    );
+  }
+
+  @override
+  bool shouldUpdate(covariant FastPageScrollPhysics old) {
+    return mass != old.mass ||
+        stiffness != old.stiffness ||
+        ratio != old.ratio ||
+        super.shouldUpdate(old);
+  }
 }
