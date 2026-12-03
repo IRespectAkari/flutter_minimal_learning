@@ -1,3 +1,4 @@
+import 'package:flutter_minimal_learning/option/page_scroll_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/radialAction/radial_action.dart';
 import 'package:flutter_minimal_learning/radialAction/radial_action_button.dart';
@@ -400,21 +401,42 @@ class _MainPageState extends State<MainPage> {
       // 35～50程度がスマホでの0.5～1cmに相当
       // drawerEdgeDragWidth: 40.0,
 
-      body: PageView(
-        physics: const FastPageScrollPhysics(),
+      body: ValueListenableBuilder<PageScrollSettings>(
+        valueListenable: pageScrollSettings,
+        builder: (context, value, child) {
+          return PageView(
+            physics: const FastPageScrollPhysics(),
 
-        controller: _pageController,
-        onPageChanged: (index) {
-          if (!_isAnimatingByTap) {
-            setState(() {
-              _currentIndex = index;
-              _selectedPage = AppPage.values[index];
+            controller: _pageController,
+            onPageChanged: (index) {
+              if (!_isAnimatingByTap) {
+                setState(() {
+                  _currentIndex = index;
+                  _selectedPage = AppPage.values[index];
 
-            });
-          }
+                });
+              }
+            },
+            children: AppPage.values.map((page) => buildPage(page)).toList(),
+          );
         },
-        children: AppPage.values.map((page) => buildPage(page)).toList(),
       ),
+
+      // body: PageView(
+      //   physics: const FastPageScrollPhysics(),
+      //
+      //   controller: _pageController,
+      //   onPageChanged: (index) {
+      //     if (!_isAnimatingByTap) {
+      //       setState(() {
+      //         _currentIndex = index;
+      //         _selectedPage = AppPage.values[index];
+      //
+      //       });
+      //     }
+      //   },
+      //   children: AppPage.values.map((page) => buildPage(page)).toList(),
+      // ),
 
       // 下部のナビゲーションバー
       bottomNavigationBar: BottomNavigationBar(
@@ -489,9 +511,11 @@ class FastPageScrollPhysics extends PageScrollPhysics {
 
   @override
   bool shouldUpdate(covariant FastPageScrollPhysics old) {
+    final parentChanged = super.shouldUpdate(old);
+
     return mass != old.mass ||
         stiffness != old.stiffness ||
         ratio != old.ratio ||
-        super.shouldUpdate(old);
+        parentChanged;
   }
 }

@@ -1,14 +1,19 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_minimal_learning/option/page_scroll_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/main_page.dart';
 import 'package:flutter_minimal_learning/task/task_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-void main() {
+Future<void> main() async {
   // SQLite の初期化
   WidgetsFlutterBinding.ensureInitialized();
+
+  // スワイプ設定のload
+  await loadPageScrollSettings();
+
 
   // Windowsの場合
   if(!kIsWeb && Platform.isWindows){
