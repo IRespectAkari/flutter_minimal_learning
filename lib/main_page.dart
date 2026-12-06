@@ -403,9 +403,13 @@ class _MainPageState extends State<MainPage> {
 
       body: ValueListenableBuilder<PageScrollSettings>(
         valueListenable: pageScrollSettings,
-        builder: (context, value, child) {
+        builder: (context, settings, child) {
           return PageView(
-            physics: const FastPageScrollPhysics(),
+            physics: FastPageScrollPhysics(
+              mass: settings.mass,
+              stiffness: settings.stiffness,
+              ratio: settings.ratio,
+            ),
 
             controller: _pageController,
             onPageChanged: (index) {
