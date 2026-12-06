@@ -302,7 +302,10 @@ class _MainPageState extends State<MainPage> {
           onTaskDeleted: _deleteTask,
         ),
 
-      AppPage.weekSchedule => WeekSchedulePage(tasks: _tasks),
+      AppPage.weekSchedule => WeekSchedulePage(
+        tasks: _tasks,
+        tags: _tags,
+      ),
 
       AppPage.timetable => TimetablePage(
           tasks: _tasks,

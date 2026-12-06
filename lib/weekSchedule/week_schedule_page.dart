@@ -19,10 +19,12 @@ const int _initialVisibleHours = 10; // 初期表示で見せる時間幅: 8時�
 /// 週間スケジュール画面
 class WeekSchedulePage extends StatefulWidget {
   final List<Task> tasks;
+  final Set<String> tags;
 
   const WeekSchedulePage({
     super.key,
     required this.tasks,
+    required this.tags,
   });
 
   @override
@@ -117,6 +119,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
       //   _onShowWeekendChanged: _onShowWeekendChanged
       // ),
       endDrawer: WeekScheduleDrawer(
+        tags: widget.tags,
         isShowWeekend: _isShowWeekend,
         isSettingsLoaded: _settingsLoaded,
         onShowWeekendChange: _onShowWeekendChanged
