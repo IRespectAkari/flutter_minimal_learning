@@ -221,7 +221,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
           for (int dayIndex = startIndex; dayIndex < endIndex; dayIndex++)
             Expanded(
               child: DayColumn(
-                events: events.where((e) => e.dayIndex == dayIndex).toList(),
+                events: events.where((e) => e.dayIndex % 7 == dayIndex).toList(),
                 hourHeight: hourHeight,
                 scheduleHeight: scheduleHeight,
                 pixelsPerMinute: pixelsPerMinute,
