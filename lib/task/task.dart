@@ -27,7 +27,7 @@ enum TaskStatusFilter {
       case TaskStatusFilter.todo:
       // ※ inProgress（進行中）も「未完了」に含めるなら
         return status == TaskStatus.todo || status == TaskStatus.inProgress;
-    // もし純粋な todo だけなら: return status == TaskStatus.todo;
+    // もし純粋な todo だけにするなら、return status == TaskStatus.todo;
       case TaskStatusFilter.completed:
         return status == TaskStatus.completed;
     }

@@ -21,11 +21,11 @@ class _TodoDrawerState extends State<TodoDrawer> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _selectedTags = <String>{};
   }
 
+  // TODO: タグのチップリストを返すwidgetを作って、置き換え予定
   Widget _tags() {
     return Wrap(
       spacing: 8,
