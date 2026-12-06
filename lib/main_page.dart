@@ -1,3 +1,4 @@
+import 'package:flutter_minimal_learning/calendar/calendar_month_data.dart';
 import 'package:flutter_minimal_learning/option/page_scroll_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/radialAction/radial_action.dart';
@@ -40,6 +41,7 @@ class _MainPageState extends State<MainPage> {
   int _currentIndex = 0;
   bool _isAnimatingByTap = false;
   AppPage _selectedPage = AppPage.calendar;
+  DateTime _selectedWeekStart = CalendarMonthData.sundayOf(DateTime.now());
 
   @override
   void dispose() {
@@ -305,6 +307,7 @@ class _MainPageState extends State<MainPage> {
       AppPage.weekSchedule => WeekSchedulePage(
         tasks: _tasks,
         tags: _tags,
+        sunday: _selectedWeekStart,
       ),
 
       AppPage.timetable => TimetablePage(
@@ -318,8 +321,26 @@ class _MainPageState extends State<MainPage> {
       AppPage.calendar => CalendarPage(
         tasks: _tasks,
         onDisplayedMonthChanged: _onDisplayedMonthChanged,
+        onWeekSelected: _openWeekSchedule,
       ),
     };
+  }
+
+  // calendarからweek_scheduleへ飛ぶための関数
+  Future<void> _openWeekSchedule(DateTime day) async {
+    setState(() {
+      _currentIndex = AppPage.weekSchedule.index;
+      _selectedPage = AppPage.weekSchedule;
+      _selectedWeekStart = CalendarMonthData.sundayOf(day);
+    });
+
+    await _pageController.animateToPage(
+      AppPage.weekSchedule.index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeIn,
+    );
+
+    _isAnimatingByTap = false;
   }
 
   Future<void> Function(BuildContext) _createAddTaskHandler({Task? draftTask}) {

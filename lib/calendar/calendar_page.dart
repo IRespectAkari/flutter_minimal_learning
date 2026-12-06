@@ -9,11 +9,13 @@ import 'package:flutter_minimal_learning/calendar/calendar_month_data.dart';
 class CalendarPage extends StatefulWidget {
   final List<Task> tasks;
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
+  final ValueChanged<DateTime> onWeekSelected;
 
   const CalendarPage({
     super.key,
     required this.tasks,
     this.onDisplayedMonthChanged,
+    required this.onWeekSelected,
   });
 
   @override

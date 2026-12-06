@@ -20,11 +20,13 @@ const int _initialVisibleHours = 10; // 初期表示で見せる時間幅: 8時�
 class WeekSchedulePage extends StatefulWidget {
   final List<Task> tasks;
   final Set<String> tags;
+  final DateTime? sunday;
 
   const WeekSchedulePage({
     super.key,
     required this.tasks,
     required this.tags,
+    this.sunday,
   });
 
   @override
@@ -107,7 +109,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     // 今週の日曜日を求める（DateTime.weekday: 月=1..日=7 なので日曜=0に変換）
     final today = DateTime.now();
     final sundayOffset = today.weekday % 7;
-    final sunday = DateTime(
+    final sunday = widget.sunday ?? DateTime(
       today.year,
       today.month,
       today.day - sundayOffset,
