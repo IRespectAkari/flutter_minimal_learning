@@ -39,10 +39,10 @@ class DayColumn extends StatefulWidget {
   final int minDurationMinutes;
 
   @override
-  State<DayColumn> createState() => DayColumnState();
+  State<DayColumn> createState() => _DayColumnState();
 }
 
-class DayColumnState extends State<DayColumn> {
+class _DayColumnState extends State<DayColumn> {
   int? _dragAnchorMinutes; // 長押し開始時点の基準時刻（分）
   int? _dragCurrentMinutes; // 現在の指の位置の時刻（分）
 
