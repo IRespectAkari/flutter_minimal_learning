@@ -32,7 +32,7 @@ class CalendarGridPainter extends CustomPainter {
 
     // 日付セルの背景色を月ごとに交互にする。
     for (int i = 0; i < 7; i++) {
-      final date = weekStart.add(Duration(days: i));
+      // final date = weekStart.add(Duration(days: i));
       final rect = Rect.fromLTWH(
         i * cellWidth,
         0,
@@ -43,9 +43,11 @@ class CalendarGridPainter extends CustomPainter {
       canvas.drawRect(
         rect,
         Paint()
-          ..color = date.month.isEven
-              ? const Color(0xFFFFD7D7)
-              : const Color(0xFFE6E6FF),
+          ..color = const Color(0xFFF3F3FF)
+          // 赤白
+          // ..color = date.month.isEven
+          //     ? const Color(0xFFFFD7D7)
+          //     : const Color(0xFFE6E6FF),
               // 以下はダークモード用に残しておく
               // ? const Color(0xFF292B40)
               // : const Color(0xFF472D30),
@@ -136,7 +138,7 @@ class CalendarGridPainter extends CustomPainter {
           text: '${date.month}月',
           style: TextStyle(
             color: monthLabelColor,
-            fontSize: 25,
+            fontSize: 65,
             fontWeight: FontWeight.w500,
           ),
         ),

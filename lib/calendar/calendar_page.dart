@@ -23,7 +23,7 @@ class CalendarPage extends StatefulWidget {
 }
 
 class _CalendarPageState extends State<CalendarPage> {
-  static const double _cellHeight = 72;
+  static const double _cellHeight = 107;// カレンダー上の1日のセルの高さ
   static const int _baseIndex = 100000;
 
   late final DateTime _baseSunday;
@@ -41,8 +41,8 @@ class _CalendarPageState extends State<CalendarPage> {
     _baseSunday = CalendarMonthData.sundayOf(DateTime.now());
 
     _scrollController = ScrollController(
-      initialScrollOffset: (_baseIndex - 4) * _cellHeight,
-      // 今日が画面の中央に来るために、今日の上に「4」週分表示する
+      initialScrollOffset: (_baseIndex - 2) * _cellHeight,
+      // 今日が画面の中央に来るために、今日の上に「2/* 4 */」週分表示する
     );
 
     _scrollController.addListener(_updateDisplayedMonth);
@@ -98,7 +98,7 @@ class _CalendarPageState extends State<CalendarPage> {
               cellHeight: _cellHeight,
               lineColor: const Color(0xFF555568),
               monthBoundaryColor: const Color(0xFF7A7A7A),
-              monthLabelColor: const Color(0xFF7A7A7A),
+              monthLabelColor: const Color(0xFFA6A6A6),
               // 下はダークモード用に残しておく
               // monthBoundaryColor: const Color(0xFFD6A52B),
               // monthLabelColor: const Color(0xFFD6A52B),
@@ -121,7 +121,7 @@ class _CalendarPageState extends State<CalendarPage> {
                           child: Text(
                             '${weekStart.add(Duration(days: i)).day}',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 10,
                               fontWeight: (i == 0 || i == 6) ? FontWeight.bold : FontWeight.w400,
                               color: i == 0 ? Colors.redAccent
                                    : i == 6 ? const Color(0xFF313AFF)
@@ -139,9 +139,9 @@ class _CalendarPageState extends State<CalendarPage> {
                           .map((task) => Text(
                             task.title,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            overflow: TextOverflow.clip,
                             style: const TextStyle(
-                              fontSize: 9,
+                              fontSize: 12,
                               height: 1.3,
                               color: Colors.black87,
                             ),
