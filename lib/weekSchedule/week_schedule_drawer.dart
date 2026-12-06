@@ -4,72 +4,69 @@ class WeekScheduleDrawer extends StatefulWidget {
   const WeekScheduleDrawer({
     super.key,
     required this.tags,
+    required this.selectedTags,
     required this.isShowWeekend,
     required this.isSettingsLoaded,
     required this.onShowWeekendChange,
+    required this.onTagSelected,
   });
 
   final Set<String> tags;
+  final Set<String> selectedTags;
   final bool isShowWeekend;
   final bool isSettingsLoaded;
   final Function(bool b) onShowWeekendChange;
+  final ValueChanged<String?> onTagSelected;
 
   @override
   State<WeekScheduleDrawer> createState() => _WeekSchedulePageDrawerState();
 }
 
 class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
-  late Set<String> _selectedTags;
+  Set<String> selectedTags = {};
 
   @override
   void initState() {
     super.initState();
-    _selectedTags = <String>{};
+    selectedTags = <String>{};
   }
 
   // TODO: todo_drawer.dartと重複する実装
   // TODO: タグリストを返すwidgetに置換予定
-  Widget _tags() {
+  Widget _buildTagList() {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.tags.map((tag) => _buildTag(tag, tag)).toList(),
+      children: [
+        _buildTag('すべて', ""),
+        ...widget.tags.map((tag) => _buildTag(tag, tag)),
+      ],
     );
   }
 
-  // TODO: todo_drawer.dartと重複する実装
+
   Widget _buildTag(String label, String? value) {
     var tag = (
     color: Color(0xFFF8E8E7),
-    selectedColor: Color(0xFFFF91CA),
     label: label,
     value: value,
     );
 
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
-    // final bool selected = (tag.value == null || tag.value!.isEmpty)
-    //     ? _selectedTags.isEmpty
-    //     : _selectedTags.contains(tag.value);
-    final bool selected = _selectedTags.contains(tag.value);
+    final bool selected = (tag.value == null || tag.value!.isEmpty)
+        ? widget.selectedTags.isEmpty
+        : widget.selectedTags.contains(tag.value);
 
     return FilterChip(
       label: Text(tag.label),
       selected: selected,
-      onSelected: (isSelected) {
-        setState(() {
-          if(isSelected) {
-            _selectedTags.add(tag.label);
-          }else {
-            _selectedTags.remove(tag.label);
-          }
-        });
-      },
+      onSelected: (_) => widget.onTagSelected(tag.value),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
       backgroundColor: tag.color,
-      selectedColor: tag.selectedColor,
+      selectedColor: Colors.lightBlue,
     );
   }
 
@@ -90,7 +87,9 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
               ),
 
               Text("タグで絞り込み"),
-              _tags(),
+
+              // タグ一覧
+              _buildTagList(),
             ],
           ),
         ),

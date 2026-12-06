@@ -43,6 +43,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   bool _isShowWeekend = true;// 読込完了前にbuild()してクラッシュするのを防ぐ為
   bool _settingsLoaded = false;
 
+  final Set<String> _selectedTags = <String>{};
+
   @override
   void initState() {
     super.initState();
@@ -102,9 +104,26 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     await setShowWeekend(value);
   }
 
+  // べた書きで実装済み
+  // /// タスクの表示絞り込み
+  // Future<void> _onTagSelected(Set<String> tags) async {
+  //   // ① 画面上の状態を先に変更する
+  //   setState(() {
+  //     _selectedTags = tags;
+  //   });
+  //
+  //   // ② SharedPreferencesに保存する
+  //   // await setShowWeekend(value);
+  // }
+
   @override
   Widget build(BuildContext context) {
-    final events = convertTasks(widget.tasks);
+    List<Task> filteredTasks = widget.tasks
+        .where((task) => _selectedTags.isEmpty || _selectedTags.any((tag) => task.hasTag(tag)))
+        .toList();
+
+    final selectedEvents = convertTasks(filteredTasks);
+    // final allEvents = convertTasks(widget.tasks);
 
     // 今週の日曜日を求める（DateTime.weekday: 月=1..日=7 なので日曜=0に変換）
     final today = DateTime.now();
@@ -122,9 +141,21 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
       // ),
       endDrawer: WeekScheduleDrawer(
         tags: widget.tags,
+        selectedTags: _selectedTags,
         isShowWeekend: _isShowWeekend,
         isSettingsLoaded: _settingsLoaded,
-        onShowWeekendChange: _onShowWeekendChanged
+        onShowWeekendChange: _onShowWeekendChanged,
+        onTagSelected: (tag) {
+          setState(() {
+            if(tag == null || tag.isEmpty) {
+              _selectedTags.clear();
+            }else if (_selectedTags.contains(tag)) {
+              _selectedTags.remove(tag);
+            }else {
+              _selectedTags.add(tag);
+            }
+          });
+        },
       ),
 
       body: SafeArea(
@@ -159,7 +190,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                           ),
 
                           // 日〜土の7列
-                          _buildDayColumn(events, hourHeight, scheduleHeight, pixelsPerMinute),
+                          _buildDayColumn(selectedEvents, hourHeight, scheduleHeight, pixelsPerMinute),
                         ],
                       ),
                     ),
