@@ -275,43 +275,38 @@ class _EventCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 1),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          color: event.isCourse ? event.color : event.color,
+          color: event.isCourse ? const Color(0xFF0080FF).withValues(alpha: 0.25) : event.color.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(5),
           border: Border.all(
-            color: event.isCourse ? const Color(0xFF64B5F6) : Colors.transparent,
-            width: event.isCourse ? 1 : 0,
+            color: event.isCourse ? const Color(0xFF000000) : event.color,
+            width: event.isCourse ? 2 : 1.5,
           )
       ),
       clipBehavior: Clip.hardEdge,
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (event.isCourse) ...[
             Container(
-              width: 2,
-              decoration: const BoxDecoration(
-                color: Color(0xFF1976D2),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(6),
-                  bottomLeft: Radius.circular(6),
-                ),
-              ),
+              height: 2,
+              decoration: const BoxDecoration(color: Color(0xFF1976D2)),
             ),
+
             const SizedBox(width: 3), // 縦線と講義の間隔
           ],
 
-          Expanded(child:
-          Text(
-            event.title,
-            style: TextStyle(
-              fontSize: 12,
-              color: const Color(0xFF30343B),
-              fontWeight:
-              event.isCourse ? FontWeight.bold : FontWeight.normal,
+          Expanded(
+            child: Text(
+              event.title,
+              style: TextStyle(
+                fontSize: 12,
+                color: const Color(0xFF30343B),
+                fontWeight:
+                event.isCourse ? FontWeight.bold : FontWeight.normal,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 4,
             ),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 4,
-          ),
           )
         ],
       ),
@@ -359,12 +354,12 @@ class ScheduleEvent {
 
 // 仮の色。講義ごとに色が変わる
 const _eventColors = <Color>[
-  Color(0xFFC8E6C9),
-  Color(0xFFBBDEFB),
-  Color(0xFFFFE0B2),
-  Color(0xFFE1BEE7),
-  Color(0xFFFFCDD2),
-  Color(0xFFB2DFDB),
+  Color(0xFF7ADC5F),
+  Color(0xFF82C5FF),
+  Color(0xFFFFCB7B),
+  Color(0xFFEC7BFF),
+  Color(0xFFFF7C87),
+  Color(0xFF80FFF6),
 ];
 
 List<ScheduleEvent> convertTasks(List<Task> tasks) {
