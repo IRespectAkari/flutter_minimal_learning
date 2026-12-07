@@ -74,22 +74,22 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
   Widget build(BuildContext context) {
     return Drawer(
       child: Container(
-        color: Colors.amberAccent,
+        color: Color(0xC2F5FFFF),
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: ListView(
             children: [
-              Text("表示設定"),
+              Text("表示設定", style: const TextStyle(fontSize: 17)),
               SwitchListTile(
                 title: const Text('土日を表示'),
                 value: widget.isShowWeekend,
                 onChanged: widget.isSettingsLoaded ? widget.onShowWeekendChange : null,
               ),
 
-              Text("タグで絞り込み"),
+              Text("タグで絞り込み", style: const TextStyle(fontSize: 17)),
 
               // タグ一覧
-              _buildTagList(),
+              Padding(padding: const EdgeInsets.only(top: 5), child: _buildTagList()),
             ],
           ),
         ),
