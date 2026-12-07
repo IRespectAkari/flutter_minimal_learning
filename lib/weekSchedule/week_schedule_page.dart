@@ -166,41 +166,45 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
             // 時刻目盛り（0〜24時）と日〜土の7列を一緒に縦スクロールする領域
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final viewportHeight = constraints.maxHeight;
-                  // 画面の高さを「初期表示で見せたい10時間分（8〜18時）」として1時間の高さを算出
-                  final hourHeight = viewportHeight / _initialVisibleHours;
-                  final scheduleHeight = hourHeight * _hours;
-                  final pixelsPerMinute = hourHeight / 60;
-
-                  _syncInitialScrollIfNeeded(viewportHeight, hourHeight);
-
-                  return SingleChildScrollView(
-                    controller: _verticalScrollController,
-                    child: SizedBox(
-                      height: scheduleHeight,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 左側の時刻目盛り（0時〜24時）
-                          _TimeRuler(
-                            hourHeight: hourHeight,
-                            scheduleHeight: scheduleHeight,
-                          ),
-
-                          // 日〜土の7列
-                          _buildDayColumn(selectedEvents, hourHeight, scheduleHeight, pixelsPerMinute),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
+              child: _buildScheduleViewport(selectedEvents),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  LayoutBuilder _buildScheduleViewport(List<ScheduleEvent> selectedEvents) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewportHeight = constraints.maxHeight;
+        // 画面の高さを「初期表示で見せたい10時間分（8〜18時）」として1時間の高さを算出
+        final hourHeight = viewportHeight / _initialVisibleHours;
+        final scheduleHeight = hourHeight * _hours;
+        final pixelsPerMinute = hourHeight / 60;
+
+        _syncInitialScrollIfNeeded(viewportHeight, hourHeight);
+
+        return SingleChildScrollView(
+          controller: _verticalScrollController,
+          child: SizedBox(
+            height: scheduleHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 左側の時刻目盛り（0時〜24時）
+                _TimeRuler(
+                  hourHeight: hourHeight,
+                  scheduleHeight: scheduleHeight,
+                ),
+
+                // 日〜土の7列
+                _buildDayColumn(selectedEvents, hourHeight, scheduleHeight, pixelsPerMinute),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -219,9 +223,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
               decoration: const BoxDecoration(
                 color: Color(0xFFF3F5F7),
                 border: Border(
-                  bottom: BorderSide(
-                    color: Color(0xFFD0D5DA),
-                  ),
+                  bottom: BorderSide(color: Color(0xFFD0D5DA)),
                 ),
               ),
               child: Column(
