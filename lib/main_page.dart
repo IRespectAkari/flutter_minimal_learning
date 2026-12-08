@@ -346,7 +346,7 @@ class _MainPageState extends State<MainPage> {
 
   // calendarの日をタップした時に詳細表示する関数
   void _onDateTapped(DateTime date) {
-    debugPrint("日付をタップしたよ${date}");
+    debugPrint("日付をタップしたよ$date");
 
     final List<Task> todaysTask = _tasks.where((task) {
       return task.startTime.isAfter(date);
@@ -366,13 +366,18 @@ class _MainPageState extends State<MainPage> {
             ),
             child: AlertDialog(
               title: Text('${date.month}月${date.day}日 の予定'),
-              content: Expanded(
-                child: ListView.builder(itemBuilder: (context, index){
-                  return ListTile(
-                    title: Text(todaysTask[index].title),
-                    subtitle: Text(todaysTask[index].tags.toString()),
-                  );
-                }),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: todaysTask.length,
+                  itemBuilder: (context, index){
+                    return ListTile(
+                      title: Text(todaysTask[index].title),
+                      subtitle: Text(todaysTask[index].tags.toString()),
+                    );
+                  }
+                ),
               ),
               actions: [
                 TextButton(
