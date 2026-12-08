@@ -39,6 +39,7 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
       runSpacing: 8,
       children: [
         _buildTag('すべて', ""),
+        _buildTag('講義', "course"),
         ...widget.tags.map((tag) => _buildTag(tag, tag)),
       ],
     );
