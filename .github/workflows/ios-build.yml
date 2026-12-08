@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -60,7 +60,7 @@ jobs:
 
           test -f app-unsigned.ipa
 
-      # IPAをGitHubに保存
+      # IPAをGitHub Actions Artifactに保存
       - name: Upload IPA
         uses: actions/upload-artifact@v7
         with:
@@ -68,3 +68,14 @@ jobs:
           path: app-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
+
+      # GitHub Releaseを作成してIPAをアップロード
+      - name: Create Release and Upload IPA
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "Unsigned IPA Build #${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
+          files: app-unsigned.ipa
+          fail_on_unmatched_files: true
+          prerelease: true
