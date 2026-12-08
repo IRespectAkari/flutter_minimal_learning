@@ -10,12 +10,14 @@ class CalendarPage extends StatefulWidget {
   final List<Task> tasks;
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
   final ValueChanged<DateTime> onWeekSelected;
+  final ValueChanged<DateTime> onDateTapped;
 
   const CalendarPage({
     super.key,
     required this.tasks,
     this.onDisplayedMonthChanged,
     required this.onWeekSelected,
+    required this.onDateTapped,
   });
 
   @override
@@ -110,50 +112,60 @@ class _CalendarPageState extends State<CalendarPage> {
             children: [
               for (int i = 0; i < 7; i++)
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 3, right: 3, left: 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // 日付は従来どおり右上に表示
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: Text(
-                            '${weekStart.add(Duration(days: i)).day}',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: (i == 0 || i == 6) ? FontWeight.bold : FontWeight.w400,
-                              color: i == 0 ? Colors.redAccent
-                                   : i == 6 ? const Color(0xFF313AFF)
-                                   : Colors.black,
-                              // 以下はダークモード用に残しておく
-                              // color: i == 0
-                              //     ? Colors.redAccent : i == 6
-                              //     ? Colors.lightBlueAccent : Colors.white,
-                            ),
-                          ),
-                        ),
-
-                        // その日の予定を表示
-                        ..._getTasksForDate(weekStart.add(Duration(days: i)))
-                          .map((task) => Text(
-                            task.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              height: 1.3,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: _buildDayCell(weekStart.add(Duration(days: i)), i),
                 ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDayCell(DateTime date, int i) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => widget.onDateTapped(date),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 3, right: 3, left: 2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 日付は従来どおり右上に表示
+              Align(
+                alignment: Alignment.topRight,
+                child: Text(
+                  '${date.day}',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: (i == 0 || i == 6) ? FontWeight.bold : FontWeight.w400,
+                    color: i == 0 ? Colors.redAccent
+                        : i == 6 ? const Color(0xFF313AFF)
+                        : Colors.black,
+                    // 以下はダークモード用に残しておく
+                    // color: i == 0
+                    //     ? Colors.redAccent : i == 6
+                    //     ? Colors.lightBlueAccent : Colors.white,
+                  ),
+                ),
+              ),
+
+              // その日の予定を表示
+              ..._getTasksForDate(date)
+                  .map((task) => Text(
+                task.title,
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.3,
+                  color: Colors.black87,
+                ),
+              ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

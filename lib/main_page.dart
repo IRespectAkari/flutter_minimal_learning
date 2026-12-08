@@ -322,6 +322,7 @@ class _MainPageState extends State<MainPage> {
         tasks: _tasks,
         onDisplayedMonthChanged: _onDisplayedMonthChanged,
         onWeekSelected: _openWeekSchedule,
+        onDateTapped: _onDateTapped,
       ),
     };
   }
@@ -342,6 +343,54 @@ class _MainPageState extends State<MainPage> {
 
     _isAnimatingByTap = false;
   }
+
+  // calendarの日をタップした時に詳細表示する関数
+  void _onDateTapped(DateTime date) {
+    debugPrint("日付をタップしたよ${date}");
+
+    final List<Task> todaysTask = _tasks.where((task) {
+      return task.startTime.isAfter(date);
+    }).toList();
+
+    final result = showDialog<String>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) {
+        return MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Transform.translate(
+            offset: Offset(
+              0,
+              -MediaQuery.sizeOf(context).height * 0.1,
+            ),
+            child: AlertDialog(
+              title: Text('${date.month}月${date.day}日 の予定'),
+              content: Expanded(
+                child: ListView.builder(itemBuilder: (context, index){
+                  return ListTile(
+                    title: Text(todaysTask[index].title),
+                    subtitle: Text(todaysTask[index].tags.toString()),
+                  );
+                }),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('キャンセル'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, /* controller.text */),
+                  child: const Text('保存'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 
   Future<void> Function(BuildContext) _createAddTaskHandler({Task? draftTask}) {
     return (context) async {
