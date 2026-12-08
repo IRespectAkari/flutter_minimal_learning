@@ -120,6 +120,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   Widget build(BuildContext context) {
     List<Task> filteredTasks = widget.tasks
         .where((task) => _selectedTags.isEmpty || _selectedTags.any((tag) => task.hasTag(tag)))
+        .where((task) => !task.hasTag("memo"))// TODO: 強制的にメモを非表示にしてるのをなんとかする！
         .toList();
 
     final selectedEvents = convertTasks(filteredTasks);
