@@ -3,7 +3,7 @@ import 'package:flutter_minimal_learning/task/task.dart';
 
 class TodoDrawer extends StatefulWidget {
   final List<Task> tasks;
-  final Set<String> tags;
+  final Map<String, String> tags;
 
   const TodoDrawer({
     super.key,
@@ -30,7 +30,7 @@ class _TodoDrawerState extends State<TodoDrawer> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.tags.map((tag) => _buildTag(tag, tag)).toList(),
+      children: widget.tags.entries.map((tag) => _buildTag(tag.value, tag.key)).toList(),
     );
   }
 

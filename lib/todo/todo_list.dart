@@ -4,12 +4,14 @@ import 'package:flutter_minimal_learning/todo/todo_item.dart';
 
 class TodoList extends StatelessWidget {
   final List<Task> tasks;
+  final Map<String, String> tags;
   final ValueChanged<int> onToggle;
   final ValueChanged<int> onDelete;
 
   const TodoList({
     super.key,
     required this.tasks,
+    required this.tags,
     required this.onToggle,
     required this.onDelete,
   });
@@ -28,6 +30,7 @@ class TodoList extends StatelessWidget {
       itemBuilder: (context, index){
         return TodoItem(
           task: tasks[index],
+          tags: tags,
           onChanged: (_) => onToggle(index),
           onDelete: () => onDelete(index),
         );

@@ -67,20 +67,21 @@ class _MainPageState extends State<MainPage> {
   }
 
 
-  final Set<String> _defaultTags = const {
-    'private',
-    'shopping',
-    'study',
-    'part-time',
-    'work',
-    'club',
-    'memo',
+  final Map<String, String> _defaultTags = const {
+    'private': "プライベート",
+    'shopping': "買い物",
+    'study': "勉強",
+    'part-time': "バイト",
+    'work': "課題",
+    'club': "サークル",
+    'memo': "メモ",
+    "course": "講義",
   };
   final List<String> _defaultDropdownlist = const ["1年後期", "2年前期", "2年後期"];
 
 
   List<Task> _tasks = [];
-  Set<String> _tags = {};
+  Map<String, String> _tags = {};
   bool _isLoading = true;
   List<RadialAction> _radialActionsList = [];
   String? _error;
@@ -349,7 +350,18 @@ class _MainPageState extends State<MainPage> {
     debugPrint("日付をタップしたよ$date");
 
     final List<Task> todaysTask = _tasks.where((task) {
-      return task.startTime.isAfter(date);
+      DateTime start = DateTime(
+        task.startTime.year,
+        task.startTime.month,
+        task.startTime.day
+      );
+      DateTime target = DateTime(
+        date.year,
+        date.month,
+        date.day
+      );
+
+      return start.isAtSameMomentAs(target);
     }).toList();
 
     final result = showDialog<String>(
@@ -372,9 +384,14 @@ class _MainPageState extends State<MainPage> {
                   shrinkWrap: true,
                   itemCount: todaysTask.length,
                   itemBuilder: (context, index){
+                    List<String>? tags = todaysTask[index].tags
+                        .map((key) => _tags[key])
+                        .whereType<String>()
+                        .toList();
+
                     return ListTile(
                       title: Text(todaysTask[index].title),
-                      subtitle: Text(todaysTask[index].tags.toString()),
+                      subtitle: Text(tags.toString()),
                     );
                   }
                 ),

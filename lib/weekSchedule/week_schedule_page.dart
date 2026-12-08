@@ -19,7 +19,7 @@ const int _initialVisibleHours = 10; // 初期表示で見せる時間幅: 8時�
 /// 週間スケジュール画面
 class WeekSchedulePage extends StatefulWidget {
   final List<Task> tasks;
-  final Set<String> tags;
+  final Map<String, String> tags;
   final DateTime? sunday;
 
   const WeekSchedulePage({

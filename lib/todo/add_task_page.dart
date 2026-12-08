@@ -12,7 +12,7 @@ class AddTaskPage extends StatefulWidget {
 
   // final bool initialIsAllDay;
   // final List<String> initialTags;
-  final Set<String> allTags;
+  final Map<String, String> allTags;
   final Task? initialTask;
 
   @override
@@ -192,16 +192,18 @@ class _AddTaskPageState extends State<AddTaskPage> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.allTags.map((tag) => _buildTag(tag, tag)).toList(),
+      children: widget.allTags.entries
+          .map((tag) => _buildTag(tag))
+          .toList(),
     );
   }
 
-  Widget _buildTag(String label, String? value) {
-    var tag = (
+  Widget _buildTag(MapEntry<String, String> tag) {
+    var tag_ = (
       color: Color(0xFFF8E8E7),
       selectedColor: Color(0xFFFF91CA),
-      label: label,
-      value: value,
+      label: tag.value,
+      value: tag.key,
     );
 
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
@@ -211,14 +213,14 @@ class _AddTaskPageState extends State<AddTaskPage> {
     final bool selected = _selectedTags.contains(tag.value);
 
     return FilterChip(
-      label: Text(tag.label),
+      label: Text(tag_.label),
       selected: selected,
       onSelected: (isSelected) {
         setState(() {
           if(isSelected) {
-            _selectedTags.add(tag.label);
+            _selectedTags.add(tag_.value);
           }else {
-            _selectedTags.remove(tag.label);
+            _selectedTags.remove(tag_.value);
           }
         });
       },
@@ -226,8 +228,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
-      backgroundColor: tag.color,
-      selectedColor: tag.selectedColor,
+      backgroundColor: tag_.color,
+      selectedColor: tag_.selectedColor,
     );
   }
 }

@@ -11,7 +11,7 @@ class WeekScheduleDrawer extends StatefulWidget {
     required this.onTagSelected,
   });
 
-  final Set<String> tags;
+  final Map<String, String> tags;
   final Set<String> selectedTags;
   final bool isShowWeekend;
   final bool isSettingsLoaded;
@@ -38,35 +38,33 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _buildTag('すべて', ""),
-        _buildTag('講義', "course"),
-        ...widget.tags.map((tag) => _buildTag(tag, tag)),
+        _buildTag(MapEntry("", "すべて")),
+        ...widget.tags.entries.map((tag) => _buildTag(tag)),
       ],
     );
   }
 
-
-  Widget _buildTag(String label, String? value) {
-    var tag = (
-    color: Color(0xFFF8E8E7),
-    label: label,
-    value: value,
+  Widget _buildTag(MapEntry<String, String> tag) {
+    var tag_ = (
+      color: Color(0xFFF8E8E7),
+      label: tag.value,
+      value: tag.key,
     );
 
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
-    final bool selected = (tag.value == null || tag.value!.isEmpty)
+    final bool selected = (tag_.value.isEmpty)
         ? widget.selectedTags.isEmpty
-        : widget.selectedTags.contains(tag.value);
+        : widget.selectedTags.contains(tag_.value);
 
     return FilterChip(
-      label: Text(tag.label),
+      label: Text(tag_.label),
       selected: selected,
-      onSelected: (_) => widget.onTagSelected(tag.value),
+      onSelected: (_) => widget.onTagSelected(tag_.value),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
-      backgroundColor: tag.color,
+      backgroundColor: tag_.color,
       selectedColor: Colors.lightBlue,
     );
   }

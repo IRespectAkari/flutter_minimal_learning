@@ -8,7 +8,7 @@ import 'package:flutter_minimal_learning/todo/todo_list.dart';
 
 class TodoPage extends StatefulWidget {
   final List<Task> tasks;
-  final Set<String> tags;
+  final Map<String, String> tags;
   final Future<void> Function(Task task) onTaskAdded;
   final Future<void> Function(Task task) onTaskUpdated;
   final Future<void> Function(Task task) onTaskDeleted;
@@ -80,6 +80,8 @@ class _TodoPageState extends State<TodoPage> {
           child: TodoList(
             tasks: filteredTasks,
 
+            tags: widget.tags,
+
             // 完了状態の変更
             onToggle: (index) async {
               final task = filteredTasks[index];
@@ -101,7 +103,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
 
-  Widget _searchHeader(Set<String> tags, Map<TaskStatusFilter, int> statusCounts) {
+  Widget _searchHeader(Map<String, String> tags, Map<TaskStatusFilter, int> statusCounts) {
     return TagSearchHeader(
       tags: tags,
       selectedTags: selectedTags,

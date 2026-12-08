@@ -4,12 +4,14 @@ import 'package:flutter_minimal_learning/task/task.dart';
 
 class TodoItem extends StatelessWidget {
   final Task task;
+  final Map<String, String> tags;
   final ValueChanged<bool> onChanged;
   final VoidCallback onDelete;
 
   const TodoItem({
     super.key,
     required this.task,
+    required this.tags,
     required this.onChanged,
     required this.onDelete,
   });
@@ -44,7 +46,11 @@ class TodoItem extends StatelessWidget {
         children: [
           Row(
               spacing: 6,
-              children: task.tags.map((txt) => _createTag(txt)).toList()
+              children: task.tags
+                  .map((key) => tags[key])
+                  .whereType<String>()
+                  .map((tag) => _createTag(tag))
+                  .toList()
           ),
 
           Text(

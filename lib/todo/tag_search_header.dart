@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
 class TagSearchHeader extends StatefulWidget {
-  final Set<String> tags;
+  final Map<String, String> tags;
   final Set<String> selectedTags;
   final TaskStatusFilter selectedState;
   final Map<TaskStatusFilter, int> statusCounts;
@@ -101,8 +101,8 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
             child: Row(
               spacing: 6,
               children: [
-                _buildTag('すべて', ""),
-                ...widget.tags.map((tag) => _buildTag(tag, tag)),
+                _buildTag(MapEntry("", 'すべて')),
+                ...widget.tags.entries.map((tag) => _buildTag(tag)),
               ],
             ),
           ),
@@ -209,27 +209,27 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
     );
   }
 
-  Widget _buildTag(String label, String? value) {
-    var tag = (
+  Widget _buildTag(MapEntry<String, String> tag) {
+    var tag_ = (
       color: Color(0xFFF8E8E7),
-      label: label,
-      value: value,
+      label: tag.value,
+      value: tag.key,
     );
 
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
-    final bool selected = (tag.value == null || tag.value!.isEmpty)
+    final bool selected = (tag_.value.isEmpty)
         ? widget.selectedTags.isEmpty
-        : widget.selectedTags.contains(tag.value);
+        : widget.selectedTags.contains(tag_.value);
 
     return FilterChip(
-      label: Text(tag.label),
+      label: Text(tag_.label),
       selected: selected,
-      onSelected: (_) => widget.onTagSelected(tag.value),
+      onSelected: (_) => widget.onTagSelected(tag.key),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
-      backgroundColor: tag.color,
+      backgroundColor: tag_.color,
     );
   }
 
