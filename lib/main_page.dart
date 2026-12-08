@@ -346,7 +346,7 @@ class _MainPageState extends State<MainPage> {
   }
 
   // calendarの日をタップした時に詳細表示する関数
-  void _onDateTapped(DateTime date) {
+  Future<void> _onDateTapped(DateTime date) async {
     debugPrint("日付をタップしたよ$date");
 
     final List<Task> todaysTask = _tasks.where((task) {
@@ -411,6 +411,8 @@ class _MainPageState extends State<MainPage> {
         );
       },
     );
+
+    debugPrint(await result);
   }
 
 
