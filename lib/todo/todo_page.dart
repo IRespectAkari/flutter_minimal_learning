@@ -129,31 +129,29 @@ class _TodoPageState extends State<TodoPage> {
     );
   }
 
-  Expanded _todoListExpand(List<Task> filteredTasks) {
-    return Expanded(
-          child: TodoList(
-            tasks: filteredTasks,
+  Widget _todoListExpand(List<Task> filteredTasks) {
+    return TodoList(
+      tasks: filteredTasks,
 
-            tags: widget.tags,
+      tags: widget.tags,
 
-            // 完了状態の変更
-            onToggle: (index) async {
-              final task = filteredTasks[index];
+      // 完了状態の変更
+      onToggle: (index) async {
+        final task = filteredTasks[index];
 
-              final updatedTask = task.copyWith(
-                status: task.isCompleted ? TaskStatus.todo : TaskStatus.completed,
-              );
-
-              await widget.onTaskUpdated(updatedTask);
-            },
-
-            // 削除
-            onDelete: (index) async {
-              final task = filteredTasks[index];
-              await widget.onTaskDeleted(task);
-            },
-          ),
+        final updatedTask = task.copyWith(
+          status: task.isCompleted ? TaskStatus.todo : TaskStatus.completed,
         );
+
+        await widget.onTaskUpdated(updatedTask);
+      },
+
+      // 削除
+      onDelete: (index) async {
+        final task = filteredTasks[index];
+        await widget.onTaskDeleted(task);
+      },
+    );
   }
 
 

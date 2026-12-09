@@ -22,19 +22,21 @@ class TodoList extends StatelessWidget {
       return const Center(child: Text('タスクがありません'));
     }
 
-    return ListView.separated(
-      itemCount: tasks.length,
+    return Expanded(
+      child: ListView.separated(
+        itemCount: tasks.length,
 
-      separatorBuilder: (context, index) => const SizedBox(height: 5),
+        separatorBuilder: (context, index) => const SizedBox(height: 5),
 
-      itemBuilder: (context, index){
-        return TodoItem(
-          task: tasks[index],
-          tags: tags,
-          onChanged: (_) => onToggle(index),
-          onDelete: () => onDelete(index),
-        );
-      }
+        itemBuilder: (context, index){
+          return TodoItem(
+            task: tasks[index],
+            tags: tags,
+            onChanged: (_) => onToggle(index),
+            onDelete: () => onDelete(index),
+          );
+        }
+      )
     );
   }
 }
