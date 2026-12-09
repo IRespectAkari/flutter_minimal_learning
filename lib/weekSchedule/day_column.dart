@@ -201,7 +201,9 @@ class _DayColumnState extends State<DayColumn> {
       return null;
     }
 
-    final top = (currentMinutes - widget.startMinutesLimit) * widget.pixelsPerMinute;
+    final top_base = (currentMinutes - widget.startMinutesLimit) * widget.pixelsPerMinute;
+    final top = (top_base * 2).round() / 2;
+    debugPrint(top.toString());
 
     return Positioned(
       top: top - 1,
