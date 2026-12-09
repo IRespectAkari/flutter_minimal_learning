@@ -5,8 +5,10 @@ import 'package:flutter_minimal_learning/task/task.dart';
 class TodoItem extends StatelessWidget {
   final Task task;
   final Map<String, String> tags;
-  final ValueChanged<bool> onChanged;
   final VoidCallback onDelete;
+  final VoidCallback onChanged;
+  final VoidCallback onEdit;
+  final VoidCallback onArchive;
 
   const TodoItem({
     super.key,
@@ -14,79 +16,230 @@ class TodoItem extends StatelessWidget {
     required this.tags,
     required this.onChanged,
     required this.onDelete,
+    required this.onEdit,
+    required this.onArchive,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(0),
-
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.lightBlueAccent),
+    return Card(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
+        // 枠線を残したい場合だけ side を指定（不要なら省略可）
+        side: const BorderSide(color: Colors.lightBlueAccent),
       ),
 
-      child: _createCheckboxListTile(),
+      child: ListTile(
+        // controlAffinity: ListTileControlAffinity.leading,
+        // contentPadding: EdgeInsets.zero,
+        // contentPadding: EdgeInsets.all(8),
+        contentPadding: EdgeInsets.fromLTRB(8, 4, 8, 4),
+        visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+        dense: true,
+        minTileHeight: 0,
+        minVerticalPadding: 3,
+
+        title: Text(task.title),
+        subtitle: Wrap(
+          children: task.tags
+            .map((key) => tags[key])
+            .whereType<String>()
+            .map((tag) => _createTag(tag))
+            .toList(),
+        ),
+        // subtitle: Text(
+        //   task.tags.join(' · '),
+        //   maxLines: 1,
+        //   overflow: TextOverflow.ellipsis,
+        // ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => _showDetailDialog(context),
+      ),
     );
   }
 
-  Widget _createCheckboxListTile() {
-    return CheckboxListTile(
-      controlAffinity: ListTileControlAffinity.leading,
-      contentPadding: EdgeInsets.zero,
-      visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
-      dense: true,
-      minTileHeight: 0,
-      minVerticalPadding: 3,
+  void _showDetailDialog(BuildContext context) {
+    // # 非同期処理（DB更新など）のあとにダイアログを開く場合の注意点について
+    // _showDetailDialog の中で await を挟むときは、ダイアログを開く前に
+    // if (!context.mounted) return;
+    // を入れると安全
 
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        final isCompleted = task.status == TaskStatus.completed;
 
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-              spacing: 6,
-              children: task.tags
-                  .map((key) => tags[key])
-                  .whereType<String>()
-                  .map((tag) => _createTag(tag))
-                  .toList()
-          ),
+        // ダイアログを閉じてから操作を実行
+        void closeAndRun(VoidCallback action) {
+          Navigator.pop(dialogContext);
+          action();
+        }
 
-          Text(
-            task.title,
-            style: TextStyle(
-              // decoration: task.done ? TextDecoration.lineThrough : null
-              decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-              fontSize: 13,
+        return AlertDialog(
+          title: Text(task.title),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // タスクの説明
+                if (task.description.isNotEmpty) ...[
+                  Text(task.description),
+                  const SizedBox(height: 16),
+                ],
+
+                // ステータス
+                Text(
+                  '状態: ${_statusLabel(task.status)}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+
+                // 期限
+                Row(
+                  children: [
+                    Icon(Icons.access_time, size: 12),
+                    Text(" 期限: ", style: TextStyle(fontSize: 14)),
+                    Text(_limitText(task), style: TextStyle(fontSize: 14)),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // タグ
+                if (task.tags.isNotEmpty)
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: task.tags
+                      .map((key) => tags[key])
+                      .whereType<String>()
+                      .map((tag) => _createTag(tag))
+                      .toList(),
+
+                    // children: task.tags.map((tag) {
+                    //   return Chip(
+                    //     label: Text(tag),
+                    //   );
+                    // }).toList(),
+                  ),
+
+                const SizedBox(height: 16),
+
+                // 編集
+                OutlinedButton.icon(
+                  onPressed: () => closeAndRun(onEdit),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('編集'),
+                ),
+
+                const SizedBox(height: 8),
+
+                // 完了 / 未完了
+                if (isCompleted)
+                  FilledButton.icon(
+                    onPressed: () => closeAndRun(onChanged),
+                    icon: const Icon(Icons.archive_outlined),
+                    label: const Text('未完了にする'),
+                  )
+                else if (task.status != TaskStatus.cancelled)
+                FilledButton.tonalIcon(
+                  // onPressed: () => closeAndRun(onToggle),
+                  onPressed: () => closeAndRun(onChanged),
+                  icon: const Icon(Icons.check),
+                  label: const Text('完了にする'),
+                ),
+
+                // アーカイブ
+                if (isCompleted)
+                  FilledButton.icon(
+                    onPressed: () => closeAndRun(onArchive),
+                    icon: const Icon(Icons.archive_outlined),
+                    label: const Text('アーカイブ'),
+                  )
+              ],
             ),
           ),
-
-          Row(
-            children: [
-              Icon(Icons.access_time, size: 12),
-              Text(" 期限: ", style: TextStyle(fontSize: 10)),
-              Text(_limitText(task), style: TextStyle(fontSize: 10)),
-            ],
-          ),
-        ],),
-
-      value: task.isCompleted,
-
-      onChanged: (value) { onChanged(value ?? false); },
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('閉じる'),
+            ),
+          ],
+        );
+      },
     );
   }
+
+  String _statusLabel(TaskStatus status) {
+    switch (status) {
+      case TaskStatus.todo:
+        return '未着手';
+      case TaskStatus.inProgress:
+        return '進行中';
+      case TaskStatus.completed:
+        return '完了';
+      case TaskStatus.cancelled:
+        return 'キャンセル';
+    }
+  }
+
+  // Widget _createCheckboxListTile() {
+  //   return CheckboxListTile(
+  //     controlAffinity: ListTileControlAffinity.leading,
+  //     contentPadding: EdgeInsets.zero,
+  //     visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+  //     dense: true,
+  //     minTileHeight: 0,
+  //     minVerticalPadding: 3,
+  //
+  //
+  //     title: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       mainAxisSize: MainAxisSize.min,
+  //       children: [
+  //         Row(
+  //           spacing: 6,
+  //           children: task.tags
+  //             .map((key) => tags[key])
+  //             .whereType<String>()
+  //             .map((tag) => _createTag(tag))
+  //             .toList()
+  //         ),
+  //
+  //         Text(
+  //           task.title,
+  //           style: TextStyle(
+  //             // decoration: task.done ? TextDecoration.lineThrough : null
+  //             decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+  //             fontSize: 13,
+  //           ),
+  //         ),
+  //
+  //         Row(
+  //           children: [
+  //             Icon(Icons.access_time, size: 12),
+  //             Text(" 期限: ", style: TextStyle(fontSize: 10)),
+  //             Text(_limitText(task), style: TextStyle(fontSize: 10)),
+  //           ],
+  //         ),
+  //       ],),
+  //
+  //     value: task.isCompleted,
+  //
+  //     onChanged: (value) { onChanged(value ?? false); },
+  //   );
+  // }
 
   Widget _createTag(String txt) {
     return Container(
-      padding: EdgeInsets.fromLTRB(3, 0, 3, 0),
+      padding: const EdgeInsets.fromLTRB(3, 0, 3, 0),
 
       decoration: BoxDecoration(
         border: Border.all(color: Colors.lightBlueAccent),
         borderRadius: BorderRadius.circular(4),
       ),
 
-      child: Text(txt, style: TextStyle(fontSize: 11)),
+      child: Text("#$txt", style: const TextStyle(fontSize: 11)),
     );
   }
 

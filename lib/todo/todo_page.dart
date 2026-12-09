@@ -60,6 +60,33 @@ class _TodoPageState extends State<TodoPage> {
     await widget.onArchiveTasks(tasks);
   }
 
+  Future<void> _confirmAndArchiveOne(Task tasks) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('アーカイブしますか？'),
+        content: Text(
+          'この完了タスクをアーカイブします。\n'
+              'アーカイブ後は通常のカレンダーや週間ページに表示されなくなります。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('アーカイブ'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != true || !mounted) return;
+
+    await widget.onArchiveTasks([tasks]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final taskList = widget.tasks
@@ -122,7 +149,7 @@ class _TodoPageState extends State<TodoPage> {
               : () => _confirmAndArchive(completedTasks),
           icon: const Icon(Icons.archive_outlined),
           label: Text(
-            '完了タスクをアーカイブ (${completedTasks.length})',
+            '完了タスクを全てアーカイブ (${completedTasks.length})',
           ),
         ),
       ),
@@ -136,7 +163,7 @@ class _TodoPageState extends State<TodoPage> {
       tags: widget.tags,
 
       // 完了状態の変更
-      onToggle: (index) async {
+      onChanged: (index) async {
         final task = filteredTasks[index];
 
         final updatedTask = task.copyWith(
@@ -150,6 +177,17 @@ class _TodoPageState extends State<TodoPage> {
       onDelete: (index) async {
         final task = filteredTasks[index];
         await widget.onTaskDeleted(task);
+      },
+
+      // 編集
+      // TODO: 未実装
+      onEdit: (index) {
+        debugPrint("onEdit-todo_page");
+      },
+
+      // アーカイブ化
+      onArchive: (index) {
+        _confirmAndArchiveOne(filteredTasks[index]);
       },
     );
   }
