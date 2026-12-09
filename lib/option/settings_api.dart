@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String _keyFontSize = 'font_size';
 const String _keyShowWeekend = 'show_weekend';
+const String _keyShowCompletedTask = 'show_completedTask';
 const String _keyPageScrollMass = 'page_scroll_mass';
 const String _keyPageScrollStiffness = 'page_scroll_stiffness';
 const String _keyPageScrollRatio = 'page_scroll_ratio';
@@ -55,3 +56,14 @@ Future<void> setShowWeekend(bool value) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setBool(_keyShowWeekend, value);
 }
+
+Future<bool> getShowCompletedTask() async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getBool(_keyShowCompletedTask) ?? true;
+}
+
+Future<void> setShowCompletedTask(bool value) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool(_keyShowCompletedTask, value);
+}
+

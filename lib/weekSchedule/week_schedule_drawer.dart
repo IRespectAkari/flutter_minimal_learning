@@ -9,6 +9,8 @@ class WeekScheduleDrawer extends StatefulWidget {
     required this.isSettingsLoaded,
     required this.onShowWeekendChange,
     required this.onTagSelected,
+    required this.isShowCompletedTask,
+    required this.onShowCompletedTaskChange,
   });
 
   final Map<String, String> tags;
@@ -17,6 +19,8 @@ class WeekScheduleDrawer extends StatefulWidget {
   final bool isSettingsLoaded;
   final Function(bool b) onShowWeekendChange;
   final ValueChanged<String?> onTagSelected;
+  final bool isShowCompletedTask;
+  final Function(bool b) onShowCompletedTaskChange;
 
   @override
   State<WeekScheduleDrawer> createState() => _WeekSchedulePageDrawerState();
@@ -85,10 +89,18 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
                 onChanged: widget.isSettingsLoaded ? widget.onShowWeekendChange : null,
               ),
 
+              SwitchListTile(
+                title: const Text('完了タスクを表示'),
+                value: widget.isShowCompletedTask,
+                onChanged: widget.isSettingsLoaded ? widget.onShowCompletedTaskChange : null,
+              ),
+
               Text("タグで絞り込み", style: const TextStyle(fontSize: 17)),
 
               // タグ一覧
               Padding(padding: const EdgeInsets.only(top: 5), child: _buildTagList()),
+
+
             ],
           ),
         ),

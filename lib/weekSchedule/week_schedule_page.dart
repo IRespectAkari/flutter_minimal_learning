@@ -43,7 +43,9 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   bool _hasAppliedInitialScroll = false;
 
   bool _isShowWeekend = true;// 読込完了前にbuild()してクラッシュするのを防ぐ為
+  bool _isShowCompletedTask = false;
   bool _settingsLoaded = false;
+
 
   final Set<String> _selectedTags = <String>{};
 
@@ -144,11 +146,24 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   //   // await setShowWeekend(value);
   // }
 
+  /// ドロワーでの表示設定の更新を受け付ける
+  Future<void> _onShowCompletedTaskChanged(bool value) async {
+    // ① 画面上の状態を先に変更する
+    setState(() {
+      _isShowCompletedTask = value;
+    });
+
+    // ② SharedPreferencesに保存する
+    await setShowCompletedTask(value);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // 表示条件を足した時にここに反映させれば、一括で週間關係の全てに反映される
     List<Task> filteredTasks = widget.tasks
         .where((task) => _selectedTags.isEmpty || _selectedTags.any((tag) => task.hasTag(tag)))
         .where((task) => !task.hasTag("memo"))// TODO: 強制的にメモを非表示にしてるのをなんとかする！
+        .where((task) => _isShowCompletedTask ? true : !task.isCompleted)
         .toList();
 
     final selectedEvents = convertTasks(filteredTasks);
@@ -185,6 +200,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
             }
           });
         },
+        isShowCompletedTask: _isShowCompletedTask,
+        onShowCompletedTaskChange: _onShowCompletedTaskChanged,
       ),
 
       body: SafeArea(
@@ -292,7 +309,9 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
           for (int dayIndex = startIndex; dayIndex < endIndex; dayIndex++)
             Expanded(
               child: DayColumn(
-                events: events.where((e) => e.dayIndex % 7 == dayIndex).toList(),
+                events: events
+                    .where((e) => e.dayIndex % 7 == dayIndex)
+                    .toList(),
                 hourHeight: hourHeight,
                 scheduleHeight: scheduleHeight,
                 pixelsPerMinute: pixelsPerMinute,
