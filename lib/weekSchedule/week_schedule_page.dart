@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
@@ -45,11 +47,22 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
   final Set<String> _selectedTags = <String>{};
 
+  Timer? _clockTimer;
+
   @override
   void initState() {
     super.initState();
     _verticalScrollController = ScrollController();
     _loadSettings();
+
+    _clockTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) {
+        if(mounted){
+          setState(() {});
+        }
+      },
+    );
   }
 
   Future<void> _loadSettings() async {
@@ -67,6 +80,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   @override
   void dispose() {
     _verticalScrollController.dispose();
+    _clockTimer?.cancel();
     super.dispose();
   }
 
