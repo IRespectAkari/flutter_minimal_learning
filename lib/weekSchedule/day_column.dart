@@ -1,4 +1,6 @@
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
@@ -47,13 +49,16 @@ class DayColumn extends StatefulWidget {
 class _DayColumnState extends State<DayColumn> {
   int? _dragAnchorMinutes; // 長押し開始時点の基準時刻（分）
   int? _dragCurrentMinutes; // 現在の指の位置の時刻（分）
+  int get endLimit => widget.endMinutesLimit;
+  int get startLimit => widget.startMinutesLimit;
+
 
   /// Y座標を表示範囲内の「分」に変換し、snapMinutes単位に丸める
   int _dyToSnappedMinutes(double dy) {
     final clampedDy = dy.clamp(0.0, widget.scheduleHeight);
-    final rawMinutes = widget.startMinutesLimit + (clampedDy / widget.pixelsPerMinute);
+    final rawMinutes = startLimit + (clampedDy / widget.pixelsPerMinute);
     final snapped = (rawMinutes / widget.snapMinutes).round() * widget.snapMinutes;
-    return snapped.clamp(widget.startMinutesLimit, widget.endMinutesLimit);
+    return snapped.clamp(startLimit, endLimit);
   }
 
   /// 現在のドラッグ範囲（開始分・終了分）を計算する
@@ -62,17 +67,21 @@ class _DayColumnState extends State<DayColumn> {
     final current = _dragCurrentMinutes;
     if (anchor == null || current == null) return null;
 
-    var start = anchor < current ? anchor : current;
-    var end = anchor > current ? anchor : current;
+    int start = math.min(anchor, current);
+    int end   = math.max(anchor, current);
+
+    int minDuration = widget.minDurationMinutes;
 
     // 押し始めと現在位置が同じ場合は、最低限の長さ（例: 30分）を確保する
-    if (end - start < widget.minDurationMinutes) {
+    if (end - start < minDuration) {
       if (current >= anchor) {
-        end = (start + widget.minDurationMinutes).clamp(widget.startMinutesLimit, widget.endMinutesLimit);
-        start = (end - widget.minDurationMinutes).clamp(widget.startMinutesLimit, widget.endMinutesLimit);
+        // 下方向にドラッグ（又はタップのみ）：start基準で伸ばし、上限を超えたら押し戻す
+        start = start.clamp(startLimit, endLimit - minDuration);
+        end = start + minDuration;
       } else {
-        start = (end - widget.minDurationMinutes).clamp(widget.startMinutesLimit, widget.endMinutesLimit);
-        end = (start + widget.minDurationMinutes).clamp(widget.startMinutesLimit, widget.endMinutesLimit);
+        // 上方向にドラッグ：end基準で伸ばし、加減を超えたら押し戻す
+        end = end.clamp(startLimit + minDuration, endLimit);
+        start = end - minDuration;
       }
     }
 
@@ -133,11 +142,11 @@ class _DayColumnState extends State<DayColumn> {
   }
 
   Widget _buildEventItem(ScheduleEvent event) {
-    final eventTop = event.startMinutes.clamp(widget.startMinutesLimit, widget.endMinutesLimit);
-    final eventBottom = event.endMinutes.clamp(widget.startMinutesLimit, widget.endMinutesLimit);
+    final eventTop = event.startMinutes.clamp(startLimit, endLimit);
+    final eventBottom = event.endMinutes.clamp(startLimit, endLimit);
 
     return Positioned(
-      top: (eventTop - widget.startMinutesLimit) * widget.pixelsPerMinute,
+      top: (eventTop - startLimit) * widget.pixelsPerMinute,
       height: (eventBottom - eventTop) * widget.pixelsPerMinute,
       left: 2,
       right: 2,
@@ -152,7 +161,7 @@ class _DayColumnState extends State<DayColumn> {
     final (startMinutes, endMinutes) = range;
 
     return Positioned(
-      top: (startMinutes - widget.startMinutesLimit) * widget.pixelsPerMinute,
+      top: (startMinutes - startLimit) * widget.pixelsPerMinute,
       height: (endMinutes - startMinutes) * widget.pixelsPerMinute,
       left: 2,
       right: 2,
@@ -198,21 +207,21 @@ class _DayColumnState extends State<DayColumn> {
     final currentMinutes = now.hour * 60 + now.minute + now.second / 60;
 
     // 表示範囲外なら描画しない
-    if (currentMinutes < widget.startMinutesLimit ||
-        currentMinutes >= widget.endMinutesLimit) {
+    if (currentMinutes < startLimit ||
+        currentMinutes >= endLimit) {
       return null;
     }
 
-    final top_base = (currentMinutes - widget.startMinutesLimit) * widget.pixelsPerMinute;
-    final top = (top_base * 2).round() / 2;
+    final topBase = (currentMinutes - startLimit) * widget.pixelsPerMinute;
+    final top = (topBase * 2).round() / 2;
 
     return Positioned(
       top: top - 1,
       left: 0,
       right: 0,
       height: 1,
-      child: const ColoredBox(
-        color: Colors.red,
+      child: ColoredBox(
+        color: Colors.red.withValues(alpha: 0.75),
       ),
     );
   }
@@ -239,7 +248,7 @@ class _DayColumnState extends State<DayColumn> {
 
             ...widget.events
                 .where((event) =>
-                  event.endMinutes > widget.startMinutesLimit && event.startMinutes < widget.endMinutesLimit,
+                  event.endMinutes > startLimit && event.startMinutes < endLimit,
                 )
                 .map(_buildEventItem),
 
@@ -307,11 +316,14 @@ class _EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Color courseColor = const Color(0xFF0080FF);
+    Color cardColor = event.isCourse ? courseColor : event.color;
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 1),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          color: event.isCourse ? const Color(0xFF0080FF).withValues(alpha: 0.25) : event.color.withValues(alpha: 0.25),
+          color: cardColor.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(5),
           border: Border.all(
             color: event.isCourse ? const Color(0xFF000000) : event.color,
