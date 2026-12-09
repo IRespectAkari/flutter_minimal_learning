@@ -184,8 +184,39 @@ class _DayColumnState extends State<DayColumn> {
     return '$h:$m';
   }
 
+  Widget? _buildCurrentTimeIndicator() {
+    final now = DateTime.now();
+
+    // // この列が今日のものか確認する
+    // if (!DateUtils.isSameDay(widget.date, now)) {
+    //   return null;
+    // }
+
+    // 現在時刻を「分」に変換（秒も含めて滑らかに位置を計算）
+    final currentMinutes = now.hour * 60 + now.minute + now.second / 60;
+
+    // 表示範囲外なら描画しない
+    if (currentMinutes < widget.startMinutesLimit ||
+        currentMinutes >= widget.endMinutesLimit) {
+      return null;
+    }
+
+    final top = (currentMinutes - widget.startMinutesLimit) * widget.pixelsPerMinute;
+
+    return Positioned(
+      top: top - 1,
+      left: 0,
+      right: 0,
+      height: 1,
+      child: const ColoredBox(
+        color: Colors.red,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final timeIndicator = _buildCurrentTimeIndicator();
     final dragPreview = _buildDragPreview();
 
     return SizedBox(
@@ -208,6 +239,8 @@ class _DayColumnState extends State<DayColumn> {
                   event.endMinutes > widget.startMinutesLimit && event.startMinutes < widget.endMinutesLimit,
                 )
                 .map(_buildEventItem),
+
+            ?timeIndicator,
 
             ?dragPreview,
           ],
