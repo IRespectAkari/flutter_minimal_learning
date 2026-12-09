@@ -31,7 +31,7 @@ class TaskDatabase {
 
     return openDatabase(
       dbPath,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE tasks (
@@ -47,7 +47,8 @@ class TaskDatabase {
             createdAt TEXT NOT NULL,
             updatedAt TEXT NOT NULL,
             reminderTime TEXT,
-            recurrence TEXT
+            recurrence TEXT,
+            archivedAt INTEGER
           )
         ''');
 
@@ -138,6 +139,43 @@ class TaskDatabase {
 
     await db.delete(
       'tasks',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // 引数のタスクリストのタスク全てをアーカイブ化
+  Future<void> archiveTasks(List<Task> tasks, DateTime archivedAt) async {
+    if (tasks.isEmpty) return;
+
+    final db = await database;
+
+    // 一括処理をトランザクションにしているのは、複数タスクの更新が途中で失敗した場合に、中途半端な状態を避けるため
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+
+      for (final task in tasks) {
+        batch.update(
+          'tasks',
+          {
+            'archivedAt': archivedAt.millisecondsSinceEpoch,
+          },
+          where: 'id = ?',
+          whereArgs: [task.id],
+        );
+      }
+
+      await batch.commit(noResult: true);
+    });
+  }
+
+  // アーカイブ解除
+  Future<void> unarchiveTask(int id) async {
+    final db = await database;
+
+    await db.update(
+      'tasks',
+      {'archivedAt': null},
       where: 'id = ?',
       whereArgs: [id],
     );

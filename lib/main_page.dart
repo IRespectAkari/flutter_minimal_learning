@@ -97,6 +97,8 @@ class _MainPageState extends State<MainPage> {
     _loadByDatabase();
   }
 
+  // --------------------------------------------------------------------
+
   // SQLiteを初期化し、タスクを読み込む
   Future<void> _loadByDatabase() async {
     try {
@@ -231,6 +233,44 @@ class _MainPageState extends State<MainPage> {
     });
   }
 
+  // アーカイブ化
+  Future<void> _archiveTasks(List<Task> tasks) async {
+    final archivedAt = DateTime.now();
+
+    // DBを更新
+    await TaskDatabase.instance.archiveTasks(tasks, archivedAt);
+
+    if (!mounted) return;
+
+    // 画面上のデータも更新
+    final archivedIds = tasks.map((task) => task.id).toSet();
+
+    setState(() {
+      _tasks = _tasks.map((task) {
+        if (archivedIds.contains(task.id)) {
+          return task.copyWith(archivedAt: archivedAt);
+        }
+
+        return task;
+      }).toList();
+    });
+  }
+
+  // 通常表示するタスク
+  List<Task> get _workingTasks {
+    return _tasks
+        .where((task) => task.archivedAt == null)
+        .toList();
+  }
+
+  // アーカイブ済みタスク
+  List<Task> get _archivedTasks {
+    return _tasks
+        .where((task) => task.archivedAt != null)
+        .toList();
+  }
+
+  // --------------------------------------------------------------------
 
   // 初期データ読み込み
   Future<bool> _loadInitialData() async {
@@ -276,7 +316,7 @@ class _MainPageState extends State<MainPage> {
       AppPage.todo => Row(children: [
         Text(selectedPage.title),
         // todo: hasTag("course")を1か所にまとめる
-        Text("（${_tasks.where((task) => !task.hasTag('course')).length}）"),
+        Text("（${_workingTasks.where((task) => !task.hasTag('course')).length}）"),
       ],),
 
       AppPage.timetable => DropdownButton<String>(
@@ -297,30 +337,31 @@ class _MainPageState extends State<MainPage> {
   Widget buildPage(AppPage page) {
     return switch (page) {
       AppPage.todo => TodoPage(
-          tasks: _tasks,
+          tasks: _workingTasks,
           tags: _tags,
           // mainPageController: _pageController,
           onTaskAdded: _addTask,
           onTaskUpdated: _updateTask,
           onTaskDeleted: _deleteTask,
+          onArchiveTasks: _archiveTasks,
         ),
 
       AppPage.weekSchedule => WeekSchedulePage(
-        tasks: _tasks,
+        tasks: _workingTasks,
         tags: _tags,
         sunday: _selectedWeekStart,
       ),
 
       AppPage.timetable => TimetablePage(
-          tasks: _tasks,
+          tasks: _workingTasks,
           onTaskAdded: _addTask,
           onTaskUpdated: _updateTask,
           onTaskDeleted: _deleteTask,
         ),
 
-      // AppPage.settings => Timetable2Page(tasks: _tasks),
+      // AppPage.settings => Timetable2Page(tasks: _workingTasks),
       AppPage.calendar => CalendarPage(
-        tasks: _tasks,
+        tasks: _workingTasks,
         onDisplayedMonthChanged: _onDisplayedMonthChanged,
         onWeekSelected: _openWeekSchedule,
         onDateTapped: _onDateTapped,
@@ -349,7 +390,7 @@ class _MainPageState extends State<MainPage> {
   Future<void> _onDateTapped(DateTime date) async {
     debugPrint("日付をタップしたよ$date");
 
-    final List<Task> todaysTask = _tasks.where((task) {
+    final List<Task> todaysTask = _workingTasks.where((task) {
       DateTime start = DateTime(
         task.startTime.year,
         task.startTime.month,

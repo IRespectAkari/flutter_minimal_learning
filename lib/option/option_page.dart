@@ -1,5 +1,3 @@
-import 'package:flutter_minimal_learning/option/page_scroll_settings.dart';
-import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum DrawerMode {
@@ -142,70 +140,6 @@ class _OptionPageState extends State<OptionPage> {
     });
   }
 
-  Widget _buildPageScrollSpeed(){
-    return ValueListenableBuilder<PageScrollSettings>(
-      valueListenable: pageScrollSettings,
-      builder: (context, settings, child) {
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // mass
-            Text('質量（mass）: ${settings.mass.toStringAsFixed(2)}'),
-            Slider(
-              value: settings.mass,
-              min: 0.1,
-              max: 2.0,
-              divisions: 38,
-              onChanged: (value) {
-                pageScrollSettings.value =
-                    settings.copyWith(mass: value);
-              },
-              onChangeEnd: (value) {
-                setPageScrollMass(value);
-              },
-            ),
-
-            const SizedBox(height: 20),
-
-            // stiffness
-            Text('バネの硬さ（stiffness）: ${settings.stiffness.toStringAsFixed(0)}'),
-            Slider(
-              value: settings.stiffness,
-              min: 100,
-              max: 3000,
-              divisions: 290,
-              onChanged: (value) {
-                pageScrollSettings.value =
-                    settings.copyWith(stiffness: value);
-              },
-              onChangeEnd: (value) {
-                setPageScrollStiffness(value);
-              },
-            ),
-
-            const SizedBox(height: 20),
-
-            // ratio
-            Text('減衰比（ratio）: ${settings.ratio.toStringAsFixed(2)}'),
-            Slider(
-              value: settings.ratio,
-              min: 0.5,
-              max: 1.5,
-              divisions: 20,
-              onChanged: (value) {
-                pageScrollSettings.value =
-                    settings.copyWith(ratio: value);
-              },
-              onChangeEnd: (value) {
-                setPageScrollRatio(value);
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -343,12 +277,8 @@ class _OptionPageState extends State<OptionPage> {
               ),
             ),
           ),
-
-          _buildPageScrollSpeed(),
         ],
       ),
-
-      // body: _buildPageScrollSpeed(),
     );
   }
 }

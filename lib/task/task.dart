@@ -60,6 +60,10 @@ class Task {
   // 例: 'weekly'、'daily'
   final String? recurrence;
 
+  // アーカイブ化日時
+  final DateTime? archivedAt;
+
+
   Task._({
     required this.id,
     required this.title,
@@ -74,6 +78,7 @@ class Task {
     DateTime? updatedAt,
     this.reminderTime,
     this.recurrence,
+    this.archivedAt,
   })  : tags = Set<String>.unmodifiable(tags),
         details = Map<String, String>.unmodifiable(details),
         createdAt = createdAt ?? DateTime.now(),
@@ -97,6 +102,7 @@ class Task {
     DateTime? updatedAt,
     DateTime? reminderTime,
     String? recurrence, // 元の型に合わせて調整してください
+    DateTime? archivedAt,
   }) {
     return Task._(
       id: generateId(),
@@ -112,6 +118,7 @@ class Task {
       updatedAt: updatedAt,
       reminderTime: reminderTime,
       recurrence: recurrence,
+      archivedAt: archivedAt,
     );
   }
 
@@ -135,6 +142,8 @@ class Task {
     DateTime? updatedAt,
     Object? reminderTime = _unset,
     Object? recurrence = _unset,
+    DateTime? archivedAt,
+    bool clearArchivedAt = false,
   }) {
     return Task._(
       // id: id ?? this.id,
@@ -150,11 +159,11 @@ class Task {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       reminderTime: identical(reminderTime, _unset)
-          ? this.reminderTime
-          : reminderTime as DateTime?,
+          ? this.reminderTime : reminderTime as DateTime?,
       recurrence: identical(recurrence, _unset)
-          ? this.recurrence
-          : recurrence as String?,
+          ? this.recurrence : recurrence as String?,
+      archivedAt: clearArchivedAt
+          ? null : archivedAt ?? this.archivedAt,
     );
   }
 
@@ -247,6 +256,7 @@ class Task {
       'updatedAt': updatedAt.toIso8601String(),
       'reminderTime': reminderTime?.toIso8601String(),
       'recurrence': recurrence,
+      'archivedAt': archivedAt?.millisecondsSinceEpoch,
     };
   }
 
@@ -259,21 +269,18 @@ class Task {
       startTime: DateTime.parse(map['startTime'] as String),
       endTime: DateTime.parse(map['endTime'] as String),
       isAllDay: map['isAllDay'] == 1,
-      tags: List<String>.from(
-        jsonDecode(map['tags'] as String) as List,
-      ).toSet(),
-      details: Map<String, String>.from(
-        jsonDecode(map['details'] as String) as Map,
-      ),
-      status: TaskStatus.values.byName(
-        map['status'] as String,
-      ),
+      tags: List<String>
+          .from(jsonDecode(map['tags'] as String) as List,).toSet(),
+      details: Map<String, String>
+          .from(jsonDecode(map['details'] as String) as Map,),
+      status: TaskStatus.values.byName(map['status'] as String),
       createdAt: DateTime.parse(map['createdAt'] as String),
       updatedAt: DateTime.parse(map['updatedAt'] as String),
       reminderTime: map['reminderTime'] == null
-          ? null
-          : DateTime.parse(map['reminderTime'] as String),
+          ? null : DateTime.parse(map['reminderTime'] as String),
       recurrence: map['recurrence'] as String?,
+      archivedAt: map['archivedAt'] == null
+          ? null : DateTime.fromMillisecondsSinceEpoch(map['archivedAt'] as int),
     );
   }
 }

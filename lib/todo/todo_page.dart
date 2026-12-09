@@ -12,6 +12,7 @@ class TodoPage extends StatefulWidget {
   final Future<void> Function(Task task) onTaskAdded;
   final Future<void> Function(Task task) onTaskUpdated;
   final Future<void> Function(Task task) onTaskDeleted;
+  final Future<void> Function(List<Task>) onArchiveTasks;
 
   const TodoPage({
     super.key,
@@ -20,6 +21,7 @@ class TodoPage extends StatefulWidget {
     required this.onTaskAdded,
     required this.onTaskUpdated,
     required this.onTaskDeleted,
+    required this.onArchiveTasks,
   });
 
   @override
@@ -31,6 +33,33 @@ class _TodoPageState extends State<TodoPage> {
   Set<String> selectedTags = {};
   TaskStatusFilter selectedState = TaskStatusFilter.todo;
 
+  Future<void> _confirmAndArchive(List<Task> tasks) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('アーカイブしますか？'),
+        content: Text(
+          '${tasks.length}件の完了タスクをアーカイブします。\n'
+              'アーカイブ後は通常のカレンダーや週間ページに表示されなくなります。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('アーカイブ'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != true || !mounted) return;
+
+    await widget.onArchiveTasks(tasks);
+  }
+
   @override
   Widget build(BuildContext context) {
     final taskList = widget.tasks
@@ -41,6 +70,10 @@ class _TodoPageState extends State<TodoPage> {
         .where((task) => task.title.contains(searchQuery))
         .where((task) => selectedTags.isEmpty || selectedTags.every((tag) => task.hasTag(tag)))
         .where((task) => selectedState.matches(task.status))
+        .toList();
+
+    final completedTasks = widget.tasks
+        .where((task) => task.status == TaskStatus.completed)
         .toList();
 
     final Map<TaskStatusFilter, int> statusCounts = {
@@ -64,13 +97,34 @@ class _TodoPageState extends State<TodoPage> {
           children: [
             // _searchBar(),
             _searchHeader(widget.tags, statusCounts),
-            // TabBar(tabs: [
-            //   Tab(icon: Icon(Icons.incomplete_circle)),
-            //   Tab(icon: Icon(Icons.perm_contact_cal_outlined)),
-            // ]),
+
+            if (selectedState == TaskStatusFilter.completed)
+              buildPadding(completedTasks),
+
             _todoListExpand(filteredTasks),
           ],
         )
+      ),
+    );
+  }
+
+  Padding buildPadding(List<Task> completedTasks) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 8,
+      ),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: FilledButton.icon(
+          onPressed: completedTasks.isEmpty
+              ? null
+              : () => _confirmAndArchive(completedTasks),
+          icon: const Icon(Icons.archive_outlined),
+          label: Text(
+            '完了タスクをアーカイブ (${completedTasks.length})',
+          ),
+        ),
       ),
     );
   }
