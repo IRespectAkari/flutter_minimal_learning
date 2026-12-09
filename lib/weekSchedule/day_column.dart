@@ -24,6 +24,7 @@ class DayColumn extends StatefulWidget {
     required this.startMinutesLimit,
     required this.endMinutesLimit,
     required this.hours,
+    required this.currentTime,
     this.snapMinutes = 15, // 何分単位でスナップするか（例: 15分）
     this.minDurationMinutes = 30, // 最小の予定時間（例: 30分）
   });
@@ -35,6 +36,7 @@ class DayColumn extends StatefulWidget {
   final int startMinutesLimit;
   final int endMinutesLimit;
   final int hours;
+  final DateTime currentTime;
   final int snapMinutes;
   final int minDurationMinutes;
 
@@ -185,7 +187,7 @@ class _DayColumnState extends State<DayColumn> {
   }
 
   Widget? _buildCurrentTimeIndicator() {
-    final now = DateTime.now();
+    final now = widget.currentTime;
 
     // // この列が今日のものか確認する
     // if (!DateUtils.isSameDay(widget.date, now)) {
@@ -203,7 +205,6 @@ class _DayColumnState extends State<DayColumn> {
 
     final top_base = (currentMinutes - widget.startMinutesLimit) * widget.pixelsPerMinute;
     final top = (top_base * 2).round() / 2;
-    debugPrint(top.toString());
 
     return Positioned(
       top: top - 1,

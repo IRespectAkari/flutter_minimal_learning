@@ -47,6 +47,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
   final Set<String> _selectedTags = <String>{};
 
+  DateTime _currentTime = DateTime.now();
   Timer? _clockTimer;
 
   @override
@@ -59,7 +60,9 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
       const Duration(minutes: 1),
       (_) {
         if(mounted){
-          setState(() {});
+          setState(() {
+            _currentTime = DateTime.now();
+          });
         }
       },
     );
@@ -281,6 +284,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                 startMinutesLimit: _startMinutesLimit,
                 endMinutesLimit: _endMinutesLimit,
                 hours: _hours,
+                currentTime: _currentTime,
               ),
             ),
         ],
