@@ -214,6 +214,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                 _TimeRuler(
                   hourHeight: hourHeight,
                   scheduleHeight: scheduleHeight,
+                  currentTime: _currentTime,
+                  pixelsPerMinute: pixelsPerMinute,
                 ),
 
                 // 日〜土の7列
@@ -298,13 +300,53 @@ class _TimeRuler extends StatelessWidget {
   const _TimeRuler({
     required this.hourHeight,
     required this.scheduleHeight,
+    required this.currentTime,
+    required this.pixelsPerMinute,
   });
 
   final double hourHeight;
   final double scheduleHeight;
+  final DateTime currentTime;
+  final double pixelsPerMinute;
+
+  Widget? _buildCurrentTime() {
+    final now = currentTime;
+
+    int endLimit = _endMinutesLimit;
+    int startLimit = _startMinutesLimit;
+
+    // 現在時刻を「分」に変換（秒も含めて滑らかに位置を計算）
+    final currentMinutes = now.hour * 60 + now.minute + now.second / 60;
+
+    // 表示範囲外なら描画しない
+    if (currentMinutes < startLimit || currentMinutes >= endLimit) {
+      return null;
+    }
+
+    final topBase = (currentMinutes - startLimit) * pixelsPerMinute;
+    final top = (topBase * 2).round() / 2;
+
+    return Positioned(
+      top: top - 9,
+      left: 0,
+      right: 0,
+      child: Text(
+        "${now.minute}分",
+        textAlign: TextAlign.right,
+        style: TextStyle(
+          fontSize: 10,
+          color: Colors.red,
+          backgroundColor: Colors.white,
+        ),
+      ),
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
+    var currentTime = _buildCurrentTime();
+
     return SizedBox(
       width: _timeRulerWidth,
       height: scheduleHeight,
@@ -328,6 +370,8 @@ class _TimeRuler extends StatelessWidget {
                 ),
               ),
             ),
+
+          ?currentTime,
         ],
       ),
     );
