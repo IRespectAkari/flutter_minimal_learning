@@ -207,8 +207,7 @@ class _DayColumnState extends State<DayColumn> {
     final currentMinutes = now.hour * 60 + now.minute + now.second / 60;
 
     // 表示範囲外なら描画しない
-    if (currentMinutes < startLimit ||
-        currentMinutes >= endLimit) {
+    if (currentMinutes < startLimit || currentMinutes >= endLimit) {
       return null;
     }
 
