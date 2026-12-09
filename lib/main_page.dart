@@ -263,12 +263,12 @@ class _MainPageState extends State<MainPage> {
         .toList();
   }
 
-  // アーカイブ済みタスク
-  List<Task> get _archivedTasks {
-    return _tasks
-        .where((task) => task.archivedAt != null)
-        .toList();
-  }
+  // // アーカイブ済みタスク
+  // List<Task> get _archivedTasks {
+  //   return _tasks
+  //       .where((task) => task.archivedAt != null)
+  //       .toList();
+  // }
 
   // --------------------------------------------------------------------
 
