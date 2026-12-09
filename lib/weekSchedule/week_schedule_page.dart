@@ -50,6 +50,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   DateTime _currentTime = DateTime.now();
   Timer? _clockTimer;
 
+  bool _isInitialScrollPending = false;
+
   @override
   void initState() {
     super.initState();
@@ -92,21 +94,30 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     if (_hasAppliedInitialScroll && _lastViewportHeight == viewportHeight) {
       return;
     }
+    if(_isInitialScrollPending) return;
+
     _lastViewportHeight = viewportHeight;
+    _isInitialScrollPending = true;
 
     final targetOffset = (_initialStartHour - _startHourLimit) * hourHeight;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_verticalScrollController.hasClients) return;
+      if (!mounted || !_verticalScrollController.hasClients) {
+        _isInitialScrollPending = false;
+        return;
+      }
+
       final position = _verticalScrollController.position;
-      final clampedOffset = targetOffset.clamp(
-        position.minScrollExtent,
-        position.maxScrollExtent,
-      );
+      final clampedOffset = targetOffset
+          .clamp(position.minScrollExtent, position.maxScrollExtent)
+          .toDouble();
+
       if ((position.pixels - clampedOffset).abs() > 0.5) {
         _verticalScrollController.jumpTo(clampedOffset);
       }
+
       _hasAppliedInitialScroll = true;
+      _isInitialScrollPending = false;
     });
   }
 
@@ -205,6 +216,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
         return SingleChildScrollView(
           controller: _verticalScrollController,
+          // 線の間隔でスナップするスクロール
+          physics: _IntervalSnapScrollPhysics(snapInterval: hourHeight),
           child: SizedBox(
             height: scheduleHeight,
             child: Row(
@@ -295,6 +308,109 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
   }
 }
 
+
+class _IntervalSnapScrollPhysics extends ScrollPhysics {
+  /// スナップ間隔（線の間隔）（単位：ピクセル）
+  final double snapInterval;
+
+  const _IntervalSnapScrollPhysics({
+    required this.snapInterval,
+    super.parent,
+  });
+
+  @override
+  _IntervalSnapScrollPhysics applyTo(ScrollPhysics? ancestor) {
+    return _IntervalSnapScrollPhysics(
+      snapInterval: snapInterval,
+      parent: buildParent(ancestor),
+    );
+  }
+
+  // 設定値が変更された場合もPhysicsを更新する
+  @override
+  bool shouldUpdate(covariant _IntervalSnapScrollPhysics old) {
+    return (snapInterval != old.snapInterval) || super.shouldUpdate(old);
+  }
+
+  // バネの設定
+  // 1. バネの強さ（stiffness）を下げて、穏やかにスッと止まるように調整
+  @override
+  SpringDescription get spring => SpringDescription.withDampingRatio(
+    mass: 1.0,
+    stiffness: 500.0, // デフォルトより強め（数値を小さくするとさらにゆっくりになる）
+    ratio: 1.0,    // 揺り戻し（ビヨンビヨン感）を抑える減衰率
+  );
+
+
+  /// スクロール位置とフリック速度から停止位置を計算
+  /// 現在のスクロール位置と指を離した速度から、停止すべき「線の位置」を計算
+  double _getTargetPixels(ScrollMetrics position, double velocity) {
+    double page = (position.pixels - position.minScrollExtent) / snapInterval;
+
+    final double targetPage;
+
+    // 一定以上の速度でフリックした場合は、次の線（または前の線）へ進める
+    if (velocity.abs() < minFlingVelocity) {
+      // 通常のスクロール：最も近い目盛り
+      targetPage = page.roundToDouble();
+    } else if (velocity > 0) {
+      // 下方向へのフリック：次の目盛り
+      targetPage = page.floorToDouble() + 1;
+    } else {
+      // 上方向へのフリック：前の目盛り
+      targetPage = page.ceilToDouble() - 1;
+    }
+
+    // 最も近い線のインデックスに丸めてピクセル位置を算出
+    // final double target = page.roundToDouble() * snapInterval;
+    final double target = position.minScrollExtent + targetPage * snapInterval;
+
+    // スクロール範囲（0 〜 maxScrollExtent）を超えないように制限
+    return target
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+  }
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    // スクロール範囲外への移動は親のPhysicsに任せる
+    // すでにバウンド（オーバースクロール）している場合は標準の挙動に任せる
+    if ((velocity <= 0.0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0.0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+
+    final Tolerance tolerance = toleranceFor(position);
+    final double target = _getTargetPixels(position, velocity);
+    debugPrint(
+      '[Snap] '
+          'pixels: ${position.pixels.toStringAsFixed(1)}, '
+          'velocity: ${velocity.toStringAsFixed(1)}, '
+          'target: ${target.toStringAsFixed(1)}',
+    );
+    // 目標位置との差が許容範囲内ならアニメーション不要
+    // すでに目標位置にピタッと止まっている場合はアニメーション不要
+    // if (target == position.pixels) {
+    if ((target - position.pixels).abs() <= tolerance.distance) {
+      return null;
+    }
+
+    // 目標の線に向かってバネのように吸いつくアニメーションを返す
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      target,
+      0.0,
+      // velocity,
+      tolerance: tolerance,
+    );
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
+}
+
+
 /// 左側の時刻目盛り（0時〜24時）
 class _TimeRuler extends StatelessWidget {
   const _TimeRuler({
@@ -336,7 +452,7 @@ class _TimeRuler extends StatelessWidget {
         style: TextStyle(
           fontSize: 10,
           color: Colors.red,
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.white.withValues(alpha: 0.5),
         ),
       ),
     );
