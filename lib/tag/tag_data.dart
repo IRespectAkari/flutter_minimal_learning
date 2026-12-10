@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'tag.dart';
 
-const List<Tag> defaultTags = [
+const Set<Tag> defaultTags = {
   Tag(id: "private", title: "プライベート", color: Color(0xFF7ADC5F)),
   Tag(id: "shopping", title: "買い物", color: Color(0xFF82C5FF)),
   Tag(id: "study", title: "勉強", color: Color(0xFFFFCB7B)),
@@ -10,5 +10,5 @@ const List<Tag> defaultTags = [
   Tag(id: "club", title: "サークル", color: Color(0xFF80FFF6)),
   Tag(id: "memo", title: "メモ", color: Color(0xFFDDDDDD)),
   Tag(id: "course", title: "講義"),
-];
+};
 

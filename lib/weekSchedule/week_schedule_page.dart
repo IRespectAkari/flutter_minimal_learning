@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_minimal_learning/tag/tag_data.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
@@ -177,7 +178,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
     return Scaffold(
       endDrawer: WeekScheduleDrawer(
-        tags: widget.tags,
+        tags: defaultTags,
         selectedTags: _selectedTags,
         isShowWeekend: _isShowWeekend,
         isSettingsLoaded: _settingsLoaded,
