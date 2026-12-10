@@ -209,27 +209,28 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
     );
   }
 
-  Widget _buildTag(MapEntry<String, String> tag) {
-    var tag_ = (
+  Widget _buildTag(MapEntry<String, String> tag_) {
+    var tag = (
       color: Color(0xFFF8E8E7),
-      label: tag.value,
-      value: tag.key,
+      label: tag_.value,
+      value: tag_.key,
     );
 
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
-    final bool selected = (tag_.value.isEmpty)
+    final bool selected = (tag.value.isEmpty)
         ? widget.selectedTags.isEmpty
-        : widget.selectedTags.contains(tag_.value);
+        : widget.selectedTags.contains(tag.value);
 
     return FilterChip(
-      label: Text(tag_.label),
+      label: Text(tag.label),
       selected: selected,
-      onSelected: (_) => widget.onTagSelected(tag.key),
+      onSelected: (_) => widget.onTagSelected(tag_.key),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
-      backgroundColor: tag_.color,
+      backgroundColor: tag.color,
+      selectedColor: Color(0xE223FFFF),
     );
   }
 
