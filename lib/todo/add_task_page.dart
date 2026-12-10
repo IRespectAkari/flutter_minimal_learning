@@ -34,7 +34,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     super.initState();
 
     // 初期Taskを取得
-    _draftTask = widget.initialTask?.copyWith() ?? Task.draft();
+    _draftTask = widget.initialTask?.copyAsNew() ?? Task.draft();
 
     // Taskからフォームの初期値を取得
     titleController.text = _draftTask.title;
