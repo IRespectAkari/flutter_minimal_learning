@@ -223,7 +223,7 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       showCheckmark: false, // チェックマークを消す
-      backgroundColor: tag.color,
+      backgroundColor: tag.color?.withValues(alpha: 0.25),
       selectedColor: tag.color,
       // 選択時にボーダーを太くして、動かないようにその分paddingを減らす
       side: selected ? const BorderSide(width: 2.5) : const BorderSide(width: 0.5),
