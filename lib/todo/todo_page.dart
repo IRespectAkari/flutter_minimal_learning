@@ -1,4 +1,5 @@
 
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_minimal_learning/task/task.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_minimal_learning/todo/todo_list.dart';
 
 class TodoPage extends StatefulWidget {
   final List<Task> tasks;
-  final Map<String, String> tags;
+  final Set<Tag> tags;
   final Future<void> Function(Task task) onTaskAdded;
   final Future<void> Function(Task task) onTaskUpdated;
   final Future<void> Function(Task task) onTaskDeleted;
@@ -193,7 +194,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
 
-  Widget _searchHeader(Map<String, String> tags, Map<TaskStatusFilter, int> statusCounts) {
+  Widget _searchHeader(Set<Tag> tags, Map<TaskStatusFilter, int> statusCounts) {
     return TagSearchHeader(
       tags: tags,
       selectedTags: selectedTags,

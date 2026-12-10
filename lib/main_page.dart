@@ -341,9 +341,7 @@ class _MainPageState extends State<MainPage> {
     return switch (page) {
       AppPage.todo => TodoPage(
           tasks: _workingTasks,
-          tags: {
-            for (final t in _tags) t.id: t.title,
-          },
+          tags: _tags,
           // mainPageController: _pageController,
           onTaskAdded: _addTask,
           onTaskUpdated: _updateTask,

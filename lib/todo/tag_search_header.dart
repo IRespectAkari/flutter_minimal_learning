@@ -1,9 +1,10 @@
 
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
 class TagSearchHeader extends StatefulWidget {
-  final Map<String, String> tags;
+  final Set<Tag> tags;
   final Set<String> selectedTags;
   final TaskStatusFilter selectedState;
   final Map<TaskStatusFilter, int> statusCounts;
@@ -101,8 +102,8 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
             child: Row(
               spacing: 6,
               children: [
-                _buildTag(MapEntry("", 'すべて')),
-                ...widget.tags.entries.map((tag) => _buildTag(tag)),
+                _buildTag(Tag(id: "", title: "すべて")),
+                ...widget.tags.map((tag) => _buildTag(tag)),
               ],
             ),
           ),
@@ -209,28 +210,21 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
     );
   }
 
-  Widget _buildTag(MapEntry<String, String> tag_) {
-    var tag = (
-      color: Color(0xFFF8E8E7),
-      label: tag_.value,
-      value: tag_.key,
-    );
-
+  Widget _buildTag(Tag tag) {
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
-    final bool selected = (tag.value.isEmpty)
+    final bool selected = (tag.id.isEmpty)
         ? widget.selectedTags.isEmpty
-        : widget.selectedTags.contains(tag.value);
+        : widget.selectedTags.contains(tag.id);
 
     return FilterChip(
-      label: Text(tag.label),
+      label: Text(tag.title),
       selected: selected,
-      onSelected: (_) => widget.onTagSelected(tag_.key),
+      onSelected: (_) => widget.onTagSelected(tag.id),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       showCheckmark: false, // チェックマークを消す
       backgroundColor: tag.color,
       selectedColor: tag.color,
-      // selectedColor: Color(0xE223FFFF),
       // 選択時にボーダーを太くして、動かないようにその分paddingを減らす
       side: selected ? const BorderSide(width: 2.5) : const BorderSide(width: 0.5),
       padding: EdgeInsets.symmetric(

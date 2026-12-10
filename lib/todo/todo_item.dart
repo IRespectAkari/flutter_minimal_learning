@@ -1,10 +1,12 @@
+import 'package:flutter_minimal_learning/tag/tag.dart';
+import 'package:flutter_minimal_learning/tag/tag_data.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
 
 class TodoItem extends StatelessWidget {
   final Task task;
-  final Map<String, String> tags;
+  final Set<Tag> tags;
   final VoidCallback onDelete;
   final VoidCallback onChanged;
   final VoidCallback onEdit;
@@ -42,10 +44,15 @@ class TodoItem extends StatelessWidget {
         title: Text(task.title),
         subtitle: Wrap(
           children: task.tags
-            .map((key) => tags[key])
-            .whereType<String>()
-            .map((tag) => _createTag(tag))
-            .toList(),
+              .map((id) => defaultTags.where((t) => t.id == id).firstOrNull?.title)
+              .nonNulls
+              .map((title) => _createTag(title))
+              .toList(),
+          // children: task.tags
+          //   .map((key) => tags[key])
+          //   .whereType<String>()
+          //   .map((tag) => _createTag(tag))
+          //   .toList(),
         ),
         // subtitle: Text(
         //   task.tags.join(' · '),
@@ -111,10 +118,16 @@ class TodoItem extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: task.tags
-                      .map((key) => tags[key])
-                      .whereType<String>()
-                      .map((tag) => _createTag(tag))
+                      .map((id) => defaultTags.where((t) => t.id == id).firstOrNull?.title)
+                      .nonNulls
+                      .map((title) => _createTag(title))
                       .toList(),
+
+                    // children: task.tags
+                    //   .map((key) => tags[key])
+                    //   .whereType<String>()
+                    //   .map((tag) => _createTag(tag))
+                    //   .toList(),
 
                     // children: task.tags.map((tag) {
                     //   return Chip(

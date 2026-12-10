@@ -1,10 +1,11 @@
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/todo/todo_item.dart';
 
 class TodoList extends StatelessWidget {
   final List<Task> tasks;
-  final Map<String, String> tags;
+  final Set<Tag> tags;
   final ValueChanged<int> onChanged;
   final ValueChanged<int> onDelete;
   final ValueChanged<int> onEdit;

@@ -1,9 +1,10 @@
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
 class TodoDrawer extends StatefulWidget {
   final List<Task> tasks;
-  final Map<String, String> tags;
+  final Set<Tag> tags;
 
   const TodoDrawer({
     super.key,
@@ -30,33 +31,26 @@ class _TodoDrawerState extends State<TodoDrawer> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.tags.entries.map((tag) => _buildTag(tag.value, tag.key)).toList(),
+      children: widget.tags.map((tag) => _buildTag(tag)).toList(),
     );
   }
 
-  Widget _buildTag(String label, String? value) {
-    var tag = (
-    color: Color(0xFFF8E8E7),
-    selectedColor: Color(0xFFFF91CA),
-    label: label,
-    value: value,
-    );
-
+  Widget _buildTag(Tag tag) {
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
     // final bool selected = (tag.value == null || tag.value!.isEmpty)
     //     ? _selectedTags.isEmpty
     //     : _selectedTags.contains(tag.value);
-    final bool selected = _selectedTags.contains(tag.value);
+    final bool selected = _selectedTags.contains(tag.id);
 
     return FilterChip(
-      label: Text(tag.label),
+      label: Text(tag.title),
       selected: selected,
       onSelected: (isSelected) {
         setState(() {
           if(isSelected) {
-            _selectedTags.add(tag.label);
+            _selectedTags.add(tag.id);
           }else {
-            _selectedTags.remove(tag.label);
+            _selectedTags.remove(tag.id);
           }
         });
       },
@@ -65,7 +59,7 @@ class _TodoDrawerState extends State<TodoDrawer> {
       padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
       backgroundColor: tag.color,
-      selectedColor: tag.selectedColor,
+      selectedColor: tag.color,
     );
   }
 
