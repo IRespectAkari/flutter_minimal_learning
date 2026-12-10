@@ -206,7 +206,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
             // 時刻目盛り（0〜24時）と日〜土の7列を一緒に縦スクロールする領域
             Expanded(
-              child: _buildScheduleViewport(filteredTasks),
+              child: _buildScheduleViewport(filteredTasks, sunday),
             ),
           ],
         ),
@@ -214,7 +214,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
   }
 
-  LayoutBuilder _buildScheduleViewport(List<Task> tasks) {
+  LayoutBuilder _buildScheduleViewport(List<Task> tasks, DateTime sunday) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewportHeight = constraints.maxHeight;
@@ -243,7 +243,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                 ),
 
                 // 日〜土の7列
-                _buildDayColumn(tasks, hourHeight, scheduleHeight, pixelsPerMinute),
+                _buildDayColumn(tasks, hourHeight, scheduleHeight, pixelsPerMinute, sunday),
               ],
             ),
           ),
@@ -292,7 +292,13 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
   }
 
-  Widget _buildDayColumn(List<Task> tasks, double hourHeight, double scheduleHeight, double pixelsPerMinute) {
+  Widget _buildDayColumn(
+    List<Task> tasks,
+    double hourHeight,
+    double scheduleHeight,
+    double pixelsPerMinute,
+    DateTime sunday
+  ) {
     int startIndex = _isShowWeekend ? 0 : 1;
     int endIndex = _isShowWeekend ? weekdays.length : weekdays.length - 1;
 
@@ -305,7 +311,10 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
               child: DayColumn(
                 events: tasks
                     .where((e) => e.startTime.weekday % 7 == dayIndex)
-                    // .where((e) => )
+                    .where((e) =>
+                      (sunday.day == e.startTime.day) ||
+                      e.recurrence == "weekly"
+                    )
                     .toList(),
                 hourHeight: hourHeight,
                 scheduleHeight: scheduleHeight,

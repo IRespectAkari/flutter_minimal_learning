@@ -9,6 +9,6 @@ const Set<Tag> defaultTags = {
   Tag(id: "work", title: "課題", color: Color(0xFFFF7C87)),
   Tag(id: "club", title: "サークル", color: Color(0xFF80FFF6)),
   Tag(id: "memo", title: "メモ", color: Color(0xFFDDDDDD)),
-  Tag(id: "course", title: "講義"),
+  Tag(id: "course", title: "講義", color: Color(0xFF76BAFF)),
 };
 
