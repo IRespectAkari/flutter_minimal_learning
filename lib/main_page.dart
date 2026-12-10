@@ -1,5 +1,7 @@
 import 'package:flutter_minimal_learning/calendar/calendar_month_data.dart';
 import 'package:flutter_minimal_learning/option/page_scroll_settings.dart';
+import 'package:flutter_minimal_learning/tag/tag.dart';
+import 'package:flutter_minimal_learning/tag/tag_data.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/radialAction/radial_action.dart';
 import 'package:flutter_minimal_learning/radialAction/radial_action_button.dart';
@@ -67,21 +69,22 @@ class _MainPageState extends State<MainPage> {
   }
 
 
-  final Map<String, String> _defaultTags = const {
-    'private': "プライベート",
-    'shopping': "買い物",
-    'study': "勉強",
-    'part-time': "バイト",
-    'work': "課題",
-    'club': "サークル",
-    'memo': "メモ",
-    "course": "講義",
-  };
+  final Set<Tag> _defaultTags = defaultTags;
+  // final Map<String, String> _defaultTags = const {
+  //   'private': "プライベート",
+  //   'shopping': "買い物",
+  //   'study': "勉強",
+  //   'part-time': "バイト",
+  //   'work': "課題",
+  //   'club': "サークル",
+  //   'memo': "メモ",
+  //   "course": "講義",
+  // };
   final List<String> _defaultDropdownlist = const ["1年後期", "2年前期", "2年後期"];
 
 
   List<Task> _tasks = [];
-  Map<String, String> _tags = {};
+  Set<Tag> _tags = {};
   bool _isLoading = true;
   List<RadialAction> _radialActionsList = [];
   String? _error;
@@ -338,7 +341,9 @@ class _MainPageState extends State<MainPage> {
     return switch (page) {
       AppPage.todo => TodoPage(
           tasks: _workingTasks,
-          tags: _tags,
+          tags: {
+            for (final t in _tags) t.id: t.title,
+          },
           // mainPageController: _pageController,
           onTaskAdded: _addTask,
           onTaskUpdated: _updateTask,
@@ -348,7 +353,9 @@ class _MainPageState extends State<MainPage> {
 
       AppPage.weekSchedule => WeekSchedulePage(
         tasks: _workingTasks,
-        tags: _tags,
+        tags: {
+          for (final t in _tags) t.id: t.title,
+        },
         sunday: _selectedWeekStart,
       ),
 
@@ -426,9 +433,11 @@ class _MainPageState extends State<MainPage> {
                   itemCount: todaysTask.length,
                   itemBuilder: (context, index){
                     List<String>? tags = todaysTask[index].tags
-                        .map((key) => _tags[key])
+                        .map((key) => _tags.where((t) => t.id == key).toList())
                         .whereType<String>()
                         .toList();
+
+                        // .map((entry) => Tag(id: entry.key, title: entry.value))
 
                     return ListTile(
                       title: Text(todaysTask[index].title),

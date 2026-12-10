@@ -1,3 +1,4 @@
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 
@@ -12,7 +13,7 @@ class AddTaskPage extends StatefulWidget {
 
   // final bool initialIsAllDay;
   // final List<String> initialTags;
-  final Map<String, String> allTags;
+  final Set<Tag> allTags;
   final Task? initialTask;
 
   @override
@@ -192,42 +193,37 @@ class _AddTaskPageState extends State<AddTaskPage> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.allTags.entries
+      children: widget.allTags
           .map((tag) => _buildTag(tag))
           .toList(),
     );
   }
 
-  Widget _buildTag(MapEntry<String, String> tag_) {
-    var tag = (
-      color: Color(0xFFF8E8E7),
-      label: tag_.value,
-      value: tag_.key,
-    );
-
+  Widget _buildTag(Tag tag) {
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
     // final bool selected = (tag.value == null || tag.value!.isEmpty)
     //     ? _selectedTags.isEmpty
     //     : _selectedTags.contains(tag.value);
-    final bool selected = _selectedTags.contains(tag.value);
+    final bool selected = _selectedTags.contains(tag.id);
 
     return FilterChip(
-      label: Text(tag.label),
+      label: Text(tag.title),
       selected: selected,
       onSelected: (isSelected) {
         setState(() {
           if(isSelected) {
-            _selectedTags.add(tag.value);
+            _selectedTags.add(tag.id);
           }else {
-            _selectedTags.remove(tag.value);
+            _selectedTags.remove(tag.id);
           }
         });
       },
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       showCheckmark: false, // チェックマークを消す
-      backgroundColor: tag.color,
-      selectedColor: Color(0xE223FFFF),
+      backgroundColor: tag.color?.withValues(alpha: 0.25),
+      // selectedColor: Color(0xE223FFFF),
+      selectedColor: tag.color,
       // 選択時にボーダーを太くして、動かないようにその分paddingを減らす
       side: selected ? const BorderSide(width: 2.5) : const BorderSide(width: 0.5),
       padding: EdgeInsets.symmetric(
