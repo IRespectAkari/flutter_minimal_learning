@@ -31,7 +31,7 @@ class DayColumn extends StatefulWidget {
     this.minDurationMinutes = 30, // 最小の予定時間（例: 30分）
   });
 
-  final List<ScheduleEvent> events;
+  final List<Task> events;
   final double hourHeight;
   final double scheduleHeight;
   final double pixelsPerMinute;
@@ -141,16 +141,16 @@ class _DayColumnState extends State<DayColumn> {
     // );
   }
 
-  Widget _buildEventItem(ScheduleEvent event) {
-    final eventTop = event.startMinutes.clamp(startLimit, endLimit);
-    final eventBottom = event.endMinutes.clamp(startLimit, endLimit);
+  Widget _buildEventItem(Task task) {
+    final eventTop = (task.startTime.hour * 60 + task.startTime.minute).clamp(startLimit, endLimit);
+    final eventBottom = (task.endTime.hour * 60 + task.endTime.minute).clamp(startLimit, endLimit);
 
     return Positioned(
       top: (eventTop - startLimit) * widget.pixelsPerMinute,
       height: (eventBottom - eventTop) * widget.pixelsPerMinute,
       left: 2,
       right: 2,
-      child: _EventCard(event: event),
+      child: _EventCard(event: task),
     );
   }
 
@@ -246,9 +246,7 @@ class _DayColumnState extends State<DayColumn> {
             ),
 
             ...widget.events
-                .where((event) =>
-                  event.endMinutes > startLimit && event.startMinutes < endLimit,
-                )
+                .where((task) => isMatchTask(task, startLimit, endLimit))
                 .map(_buildEventItem),
 
             ?timeIndicator,
@@ -311,12 +309,24 @@ class _GridPainter extends CustomPainter {
 class _EventCard extends StatelessWidget {
   const _EventCard({required this.event});
 
-  final ScheduleEvent event;
+  final Task event;
 
   @override
   Widget build(BuildContext context) {
     Color courseColor = const Color(0xFF0080FF);
-    Color cardColor = event.isCourse ? courseColor : event.color;
+    // 仮の色。tagごとに色が変わる
+    final Map<String, Color> tagColorTable = const {
+      'private': Color(0xFF7ADC5F),
+      'shopping': Color(0xFF82C5FF),
+      'study': Color(0xFFFFCB7B),
+      'part-time': Color(0xFFEC7BFF),
+      'work': Color(0xFFFF7C87),
+      'club': Color(0xFF80FFF6),
+      'memo': Color(0xFFDDDDDD),
+    };
+    bool isCourse = event.hasTag("course");
+    Color cardColor = isCourse ? courseColor : tagColorTable[event.tags.first]
+        ?? Color(0xFFBC7171);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 1),
@@ -325,15 +335,15 @@ class _EventCard extends StatelessWidget {
           color: cardColor.withValues(alpha: 0.25),
           borderRadius: BorderRadius.circular(5),
           border: Border.all(
-            color: event.isCourse ? const Color(0xFF000000) : event.color,
-            width: event.isCourse ? 2 : 1.5,
+            color: isCourse ? const Color(0xFF000000) : cardColor,
+            width: isCourse ? 2 : 1.5,
           )
       ),
       clipBehavior: Clip.hardEdge,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (event.isCourse) ...[
+          if (isCourse) ...[
             Container(
               height: 2,
               decoration: const BoxDecoration(color: Color(0xFF1976D2)),
@@ -349,7 +359,7 @@ class _EventCard extends StatelessWidget {
                 fontSize: 12,
                 color: const Color(0xFF30343B),
                 fontWeight:
-                event.isCourse ? FontWeight.bold : FontWeight.normal,
+                isCourse ? FontWeight.bold : FontWeight.normal,
               ),
               overflow: TextOverflow.ellipsis,
               maxLines: 4,
@@ -399,28 +409,9 @@ class ScheduleEvent {
 }
 
 
-// 仮の色。講義ごとに色が変わる
-const _eventColors = <Color>[
-  Color(0xFF7ADC5F),
-  Color(0xFF82C5FF),
-  Color(0xFFFFCB7B),
-  Color(0xFFEC7BFF),
-  Color(0xFFFF7C87),
-  Color(0xFF80FFF6),
-];
+bool isMatchTask(Task task, int startLimit, int endLimit){
+  int start = task.startTime.hour * 60 + task.startTime.minute;
+  int end =  task.endTime.hour * 60 + task.endTime.minute;
 
-List<ScheduleEvent> convertTasks(List<Task> tasks) {
-  return [
-    for (var i = 0; i < tasks.length; i++)
-      ScheduleEvent(
-        dayIndex: tasks[i].startTime.weekday,
-        title: tasks[i].title,
-        startMinutes:
-        tasks[i].startTime.hour * 60 + tasks[i].startTime.minute,
-        endMinutes:
-        tasks[i].endTime.hour * 60 + tasks[i].endTime.minute,
-        color: _eventColors[i % _eventColors.length],
-        isCourse: tasks[i].hasTag("course"),
-      ),
-  ];
+  return startLimit < end && start < endLimit;
 }

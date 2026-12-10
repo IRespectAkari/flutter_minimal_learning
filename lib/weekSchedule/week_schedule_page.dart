@@ -166,9 +166,6 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
         .where((task) => _isShowCompletedTask ? true : !task.isCompleted)
         .toList();
 
-    final selectedEvents = convertTasks(filteredTasks);
-    // final allEvents = convertTasks(widget.tasks);
-
     // 今週の日曜日を求める（DateTime.weekday: 月=1..日=7 なので日曜=0に変換）
     final today = DateTime.now();
     final sundayOffset = today.weekday % 7;
@@ -179,10 +176,6 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
 
     return Scaffold(
-      // endDrawer: WeekScheduleDrawer(
-      //   tasks: widget.tasks,
-      //   _onShowWeekendChanged: _onShowWeekendChanged
-      // ),
       endDrawer: WeekScheduleDrawer(
         tags: widget.tags,
         selectedTags: _selectedTags,
@@ -212,7 +205,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
             // 時刻目盛り（0〜24時）と日〜土の7列を一緒に縦スクロールする領域
             Expanded(
-              child: _buildScheduleViewport(selectedEvents),
+              child: _buildScheduleViewport(filteredTasks),
             ),
           ],
         ),
@@ -220,7 +213,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
   }
 
-  LayoutBuilder _buildScheduleViewport(List<ScheduleEvent> selectedEvents) {
+  LayoutBuilder _buildScheduleViewport(List<Task> tasks) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewportHeight = constraints.maxHeight;
@@ -249,7 +242,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                 ),
 
                 // 日〜土の7列
-                _buildDayColumn(selectedEvents, hourHeight, scheduleHeight, pixelsPerMinute),
+                _buildDayColumn(tasks, hourHeight, scheduleHeight, pixelsPerMinute),
               ],
             ),
           ),
@@ -298,7 +291,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
   }
 
-  Widget _buildDayColumn(List<ScheduleEvent> events, double hourHeight, double scheduleHeight, double pixelsPerMinute) {
+  Widget _buildDayColumn(List<Task> tasks, double hourHeight, double scheduleHeight, double pixelsPerMinute) {
     int startIndex = _isShowWeekend ? 0 : 1;
     int endIndex = _isShowWeekend ? weekdays.length : weekdays.length - 1;
 
@@ -309,8 +302,9 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
           for (int dayIndex = startIndex; dayIndex < endIndex; dayIndex++)
             Expanded(
               child: DayColumn(
-                events: events
-                    .where((e) => e.dayIndex % 7 == dayIndex)
+                events: tasks
+                    .where((e) => e.startTime.weekday % 7 == dayIndex)
+                    // .where((e) => )
                     .toList(),
                 hourHeight: hourHeight,
                 scheduleHeight: scheduleHeight,
