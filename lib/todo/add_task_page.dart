@@ -28,6 +28,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
   late bool _isAllDay;
   late Set<String> _selectedTags;
   late Task _draftTask;
+  late bool _recurrent;
   // late Set<String> _allTags;
 
   @override
@@ -42,6 +43,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
     _startTime = _draftTask.startTime;
     _endTime = _draftTask.endTime;
     _isAllDay = widget.initialTask?.isAllDay ?? false;
+    _recurrent = false;
     // _selectedTags = widget.initialTask?.tags ?? [];
     final initialTask = widget.initialTask;
     if (initialTask != null) {
@@ -158,6 +160,17 @@ class _AddTaskPageState extends State<AddTaskPage> {
               ),
               // ],
 
+              SwitchListTile(
+                title: const Text('繰り返し（毎週）'),
+                value: _recurrent,
+                onChanged: (value) {
+                  setState(() {
+                    _recurrent = value;
+                  });
+                },
+              ),
+
+
               TextField(
                 controller: descriptionController,
                 decoration: const InputDecoration( labelText: "詳細" ),
@@ -177,6 +190,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
                     endTime: _endTime,
                     isAllDay: _isAllDay,
                     tags: _selectedTags,
+                    recurrence: _recurrent ? "weekly" : null,
                   );
 
                   Navigator.pop<Task>(context, task);
