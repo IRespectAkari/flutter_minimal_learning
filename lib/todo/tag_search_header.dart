@@ -227,10 +227,16 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
       onSelected: (_) => widget.onTagSelected(tag_.key),
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      padding: const EdgeInsets.fromLTRB(1, 4, 1, 4),
       showCheckmark: false, // チェックマークを消す
       backgroundColor: tag.color,
-      selectedColor: Color(0xE223FFFF),
+      selectedColor: tag.color,
+      // selectedColor: Color(0xE223FFFF),
+      // 選択時にボーダーを太くして、動かないようにその分paddingを減らす
+      side: selected ? const BorderSide(width: 2.5) : const BorderSide(width: 0.5),
+      padding: EdgeInsets.symmetric(
+        horizontal: selected ? 1 : 1 + 2,
+        vertical: selected ? 4 : 4 + 4,
+      ),
     );
   }
 

@@ -50,12 +50,6 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
   }
 
   Widget _buildTag(Tag tag) {
-    // var tag = (
-    //   color: Color(0xFFF8E8E7),
-    //   label: tag_.value,
-    //   value: tag_.key,
-    // );
-
     // valueが "" または null（「全て」ボタン）なら、選択リストが空のときにtrueにする
     final bool selected = (tag.id.isEmpty)
         ? widget.selectedTags.isEmpty
