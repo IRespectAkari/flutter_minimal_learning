@@ -312,7 +312,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                 events: tasks
                     .where((e) => e.startTime.weekday % 7 == dayIndex)
                     .where((e) =>
-                      (sunday.day == e.startTime.day) ||
+                      (sunday.add(Duration(days: dayIndex)).day == e.startTime.day) ||
                       e.recurrence == "weekly"
                     )
                     .toList(),
