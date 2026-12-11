@@ -142,7 +142,7 @@ class _MainPageState extends State<MainPage> {
             // offset: const Offset(-68, -68),
             offset: const Offset(-103, -103),
             onSelected: _createAddTaskHandler(
-              draftTask: Task.draft(tags: {'study'}),
+              draftTask: Task.draft(tags: {'work'}),
             ),
           ),
 
@@ -154,7 +154,7 @@ class _MainPageState extends State<MainPage> {
             // offset: const Offset(0, -96),
             offset: const Offset(0, -146),
             onSelected: _createAddTaskHandler(
-              draftTask: Task.draft(tags: {'work'}),
+              draftTask: Task.draft(tags: {'part-time'}),
             ),
           ),
 
