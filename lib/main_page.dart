@@ -367,6 +367,7 @@ class _MainPageState extends State<MainPage> {
       // AppPage.settings => Timetable2Page(tasks: _workingTasks),
       AppPage.calendar => CalendarPage(
         tasks: _workingTasks,
+        tags: _tags,
         onDisplayedMonthChanged: _onDisplayedMonthChanged,
         onWeekSelected: _openWeekSchedule,
         onDateTapped: _onDateTapped,

@@ -1,4 +1,5 @@
 
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/calendar/calendar_drawer.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
@@ -8,13 +9,15 @@ import 'package:flutter_minimal_learning/calendar/calendar_month_data.dart';
 
 class CalendarPage extends StatefulWidget {
   final List<Task> tasks;
+  final Set<Tag> tags;
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
   final ValueChanged<DateTime> onWeekSelected;
-  final ValueChanged<DateTime> onDateTapped;
+  final void Function(DateTime, String) onDateTapped;
 
   const CalendarPage({
     super.key,
     required this.tasks,
+    required this.tags,
     this.onDisplayedMonthChanged,
     required this.onWeekSelected,
     required this.onDateTapped,
@@ -35,6 +38,8 @@ class _CalendarPageState extends State<CalendarPage> {
   DateTime? _lastReportedMonth;
 
   static const _weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+  bool _isCourseShow = true;
 
   @override
   void initState() {
@@ -186,7 +191,12 @@ class _CalendarPageState extends State<CalendarPage> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => widget.onDateTapped(date),
+        onTap: () async {
+          String? result = await _onDateTappedInCalendar(date);
+          if (result == null) return;
+
+          widget.onDateTapped(date, result);
+        },
         child: Padding(
           padding: const EdgeInsets.only(top: 3, right: 3, left: 2),
           child: Column(
@@ -212,23 +222,74 @@ class _CalendarPageState extends State<CalendarPage> {
               ),
 
               // その日の予定を表示
-              ..._getTasksForDate(date)
-                  .map((task) => Text(
-                task.title,
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.3,
-                  color: Colors.black87,
-                ),
-              ),
-              ),
+            ..._getTasksForDate2(date).map((task) {
+                return Container(
+                  margin: const EdgeInsets.symmetric(vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 3,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: task.isAllDay
+                          ? Colors.blue
+                          : Colors.grey,
+                      width: task.isAllDay ? 1.5 : 0.8,
+                    ),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    task.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.3,
+                      color: Colors.black87,
+                    ),
+                  ),
+                );
+              }),
+              // // その日の予定を表示
+              // ..._getTasksForDate2(date)
+              //     .map((task) => Text(
+              //       task.title,
+              //       maxLines: 1,
+              //       overflow: TextOverflow.clip,
+              //       style: const TextStyle(
+              //         fontSize: 12,
+              //         height: 1.3,
+              //         color: Colors.black87,
+              //       ),
+              //     ),
+              // ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  // (開始日が一致 || (毎週繰り返し && 曜日が一致))するTaskを返す
+  List<Task> _getTasksForDate2(DateTime date) {
+    return widget.tasks
+        .where((task) {
+          final isSameDate = task.startTime.year == date.year &&
+              task.startTime.month == date.month &&
+              task.startTime.day == date.day;
+          final isWeekly =
+              task.recurrence == "weekly" &&
+              task.startTime.weekday == date.weekday;
+
+          return isSameDate || isWeekly;
+        })
+        .where((task) => _isCourseShow ? true : !task.hasTag('course'))
+        .toList()
+      ..sort((a, b) {
+        final aMinutes = a.startTime.hour * 60 + a.startTime.minute;
+        final bMinutes = b.startTime.hour * 60 + b.startTime.minute;
+        return aMinutes.compareTo(bMinutes);
+      });
   }
 
   // 開始日が一致するTask（講義を除く）を表示
@@ -239,7 +300,7 @@ class _CalendarPageState extends State<CalendarPage> {
           task.startTime.month == date.month &&
           task.startTime.day == date.day;
     })
-    .where((task) => !task.hasTag('course'))
+    .where((task) => _isCourseShow ? true : !task.hasTag('course'))
     .toList()
     ..sort((a, b) => a.startTime.compareTo(b.startTime));
   }
