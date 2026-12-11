@@ -352,10 +352,9 @@ class _MainPageState extends State<MainPage> {
 
       AppPage.weekSchedule => WeekSchedulePage(
         tasks: _workingTasks,
-        tags: {
-          for (final t in _tags) t.id: t.title,
-        },
+        tags: _tags,
         sunday: _selectedWeekStart,
+        onTaskAdded: _addTask,
       ),
 
       AppPage.timetable => TimetablePage(

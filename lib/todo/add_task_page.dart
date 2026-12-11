@@ -5,14 +5,10 @@ import 'package:flutter_minimal_learning/task/task.dart';
 class AddTaskPage extends StatefulWidget {
   const AddTaskPage({
     super.key,
-    // this.initialIsAllDay = false,
-    // this.initialTags = const [],
     required this.allTags,
     this.initialTask,
   });
 
-  // final bool initialIsAllDay;
-  // final List<String> initialTags;
   final Set<Tag> allTags;
   final Task? initialTask;
 
