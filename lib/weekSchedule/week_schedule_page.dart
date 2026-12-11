@@ -76,11 +76,13 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
   Future<void> _loadSettings() async {
     final showWeekend = await getShowWeekend();
+    final showCompletedTask = await getShowCompletedTask_cal();
 
     if (!mounted) return;
 
     setState(() {
       _isShowWeekend = showWeekend;
+      _isShowCompletedTask = showCompletedTask;
       _settingsLoaded = true;
     });
   }
@@ -156,7 +158,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     });
 
     // ② SharedPreferencesに保存する
-    await setShowCompletedTask(value);
+    await setShowCompletedTaskWeek(value);
   }
 
   @override

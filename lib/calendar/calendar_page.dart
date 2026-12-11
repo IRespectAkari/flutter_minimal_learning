@@ -1,4 +1,5 @@
 
+import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:flutter_minimal_learning/task/task_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,10 +42,14 @@ class _CalendarPageState extends State<CalendarPage> {
   static const _weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
   // todo: ドロワーから各種表示設定を切替可能にしたい
+  bool _settingsLoaded = false;
   // 講義を表示するか
-  final bool _isShowCourse = true;
+  bool _isShowCourse = true;
   // 完了タスクを表示するか
-  final bool _isShowCompleted = false;
+  bool _isShowCompletedTask = false;
+
+  final Set<String> selectedTags = <String>{};
+
 
   @override
   void initState() {
@@ -59,11 +64,26 @@ class _CalendarPageState extends State<CalendarPage> {
 
     _scrollController.addListener(_updateDisplayedMonth);
 
+    _loadSettings();
+
     // 初回レイアウト完了後にも表示年月を更新する
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _updateDisplayedMonth();
       }
+    });
+  }
+
+  Future<void> _loadSettings() async {
+    final showCompletedTask = await getShowCompletedTask_cal();
+    final showCourse = await getShowCourse();
+
+    if (!mounted) return;
+
+    setState(() {
+      _isShowCompletedTask = showCompletedTask;
+      _isShowCourse = showCourse;
+      _settingsLoaded = true;
     });
   }
 
@@ -312,7 +332,26 @@ class _CalendarPageState extends State<CalendarPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      endDrawer: CalendarDrawer(),
+      endDrawer: CalendarDrawer(
+        tags: widget.tags,
+        onTagSelected: (tag) {
+          setState(() {
+            if(tag == null || tag.isEmpty) {
+              selectedTags.clear();
+            }else if (selectedTags.contains(tag)) {
+              selectedTags.remove(tag);
+            }else {
+              selectedTags.add(tag);
+            }
+          });
+        },
+        selectedTags: selectedTags,
+        isSettingsLoaded: _settingsLoaded,
+        isShowCompletedTask: _isShowCompletedTask,
+        onShowCompletedTask: _onShowCompletedTaskChanged,
+        isShowCourse: _isShowCourse,
+        onShowCourse: _onShowCourse,
+      ),
 
       body: SafeArea(
         left: false,
@@ -341,4 +380,25 @@ class _CalendarPageState extends State<CalendarPage> {
         .where((task) => _isShowCompletedTask ? true : !task.isCompleted)
         .toList();
   }
-}
+
+  /// ドロワーでの表示設定の更新を受け付ける
+  Future<void> _onShowCompletedTaskChanged(bool value) async {
+    // ① 画面上の状態を先に変更する
+    setState(() {
+      _isShowCompletedTask = value;
+    });
+
+    // ② SharedPreferencesに保存する
+    await setShowCompletedTask_cal(value);
+  }
+
+  /// ドロワーでの表示設定の更新を受け付ける
+  Future<void> _onShowCourse(bool value) async {
+    // ① 画面上の状態を先に変更する
+    setState(() {
+      _isShowCourse = value;
+    });
+
+    // ② SharedPreferencesに保存する
+    await setShowCourse(value);
+  }}

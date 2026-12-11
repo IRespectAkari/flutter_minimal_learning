@@ -6,20 +6,22 @@ class WeekScheduleDrawer extends StatefulWidget {
     super.key,
     required this.tags,
     required this.selectedTags,
-    required this.isShowWeekend,
-    required this.isSettingsLoaded,
-    required this.onShowWeekendChange,
     required this.onTagSelected,
+
+    required this.isSettingsLoaded,
+    required this.isShowWeekend,
+    required this.onShowWeekendChange,
     required this.isShowCompletedTask,
     required this.onShowCompletedTaskChange,
   });
 
   final Set<Tag> tags;
   final Set<String> selectedTags;
-  final bool isShowWeekend;
-  final bool isSettingsLoaded;
-  final Function(bool b) onShowWeekendChange;
   final ValueChanged<String?> onTagSelected;
+
+  final bool isSettingsLoaded;
+  final bool isShowWeekend;
+  final Function(bool b) onShowWeekendChange;
   final bool isShowCompletedTask;
   final Function(bool b) onShowCompletedTaskChange;
 
@@ -83,6 +85,7 @@ class _WeekSchedulePageDrawerState extends State<WeekScheduleDrawer> {
           child: ListView(
             children: [
               Text("表示設定", style: const TextStyle(fontSize: 17)),
+
               SwitchListTile(
                 title: const Text('土日を表示'),
                 value: widget.isShowWeekend,
