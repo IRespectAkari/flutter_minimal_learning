@@ -392,75 +392,10 @@ class _MainPageState extends State<MainPage> {
   }
 
   // calendarの日をタップした時に詳細表示する関数
-  Future<void> _onDateTapped(DateTime date) async {
-    debugPrint("日付をタップしたよ$date");
+  Future<void> _onDateTapped(DateTime date, String result) async {
+    debugPrint("main_page: 日付をタップしたよ$date");
 
-    final List<Task> todaysTask = _workingTasks.where((task) {
-      DateTime start = DateTime(
-        task.startTime.year,
-        task.startTime.month,
-        task.startTime.day
-      );
-      DateTime target = DateTime(
-        date.year,
-        date.month,
-        date.day
-      );
-
-      return start.isAtSameMomentAs(target);
-    }).toList();
-
-    final result = showDialog<String>(
-      context: context,
-      useSafeArea: true,
-      builder: (context) {
-        return MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
-          child: Transform.translate(
-            offset: Offset(
-              0,
-              -MediaQuery.sizeOf(context).height * 0.1,
-            ),
-            child: AlertDialog(
-              title: Text('${date.month}月${date.day}日 の予定'),
-              content: SizedBox(
-                width: double.maxFinite,
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: todaysTask.length,
-                  itemBuilder: (context, index){
-                    List<String>? tags = todaysTask[index].tags
-                        .map((key) => _tags.where((t) => t.id == key).toList())
-                        .whereType<String>()
-                        .toList();
-
-                        // .map((entry) => Tag(id: entry.key, title: entry.value))
-
-                    return ListTile(
-                      title: Text(todaysTask[index].title),
-                      subtitle: Text(tags.toString()),
-                    );
-                  }
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('キャンセル'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, /* controller.text */),
-                  child: const Text('保存'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-
-    debugPrint(await result);
+    debugPrint(result);
   }
 
 

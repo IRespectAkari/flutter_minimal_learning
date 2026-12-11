@@ -120,7 +120,68 @@ class _CalendarPageState extends State<CalendarPage> {
       ),
     );
   }
+  // ---
+  // calendarの日をタップした時に詳細表示する関数
+  Future<String?> _onDateTappedInCalendar(DateTime date) async {
+    debugPrint("calendar_page: 日付をタップしたよ$date");
 
+    final List<Task> todaysTask = _getTasksForDate2(date);
+
+    final result = await showDialog<String>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) {
+        return MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Transform.translate(
+            offset: Offset(
+              0,
+              -MediaQuery.sizeOf(context).height * 0.1,
+            ),
+            child: AlertDialog(
+              title: Text('${date.month}月${date.day}日 の予定'),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: todaysTask.length,
+                    itemBuilder: (context, index){
+                      List<String>? tags = todaysTask[index].tags
+                          .map((key) => widget.tags.where((t) => t.id == key).toList())
+                          .whereType<String>()
+                          .toList();
+
+                      // .map((entry) => Tag(id: entry.key, title: entry.value))
+
+                      return ListTile(
+                        title: Text(todaysTask[index].title),
+                        subtitle: Text(tags.toString()),
+                      );
+                    }
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('キャンセル'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, /* controller.text */),
+                  child: const Text('保存'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    debugPrint(await result);
+    return result;
+  }
+
+  // ---
   Widget _buildDayCell(DateTime date, int i) {
     return Material(
       color: Colors.transparent,
