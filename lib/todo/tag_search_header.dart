@@ -326,6 +326,33 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
     );
   }
 
+  void _updateSort({TaskSortField? field, SortDirection? direction,}) {
+    setState(() {
+      _sortMode = field ?? _sortMode;
+      _sortDirection = direction ?? _sortDirection;
+    });
+
+    widget.onSortChanged(_sortMode, _sortDirection);
+  }
+
+  // 角丸のカスタマイズ
+  static final ButtonStyle _segmentedButtonStyle = SegmentedButton.styleFrom(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8.0), // 角の丸みを数値で指定（0にすると完全な四角）
+    ),
+    // padding: const EdgeInsets.all(0),
+
+    // 1. 内側の余白を0にする
+    // padding: EdgeInsets.zero,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    // 2. デフォルトの最小高さ（40px）を解除する
+    minimumSize: Size.zero,
+    // 3. タップ領域の自動拡張（上下の48px確保）を無効にする
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    // 任意：視覚的な密度を最も詰めた状態にする
+    visualDensity: VisualDensity.compact,
+  );
+
   SegmentedButton<TaskSortField> sortFieldButton() {
     return SegmentedButton<TaskSortField>(
       showSelectedIcon: false,
@@ -334,28 +361,8 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
         ButtonSegment(value: TaskSortField.endTime, label: Text('終了時刻'),),
       ],
       selected: {_sortMode},
-      onSelectionChanged: (value) {
-        setState(() {
-          _sortMode = value.first;
-          widget.onSortChanged(_sortMode, _sortDirection);
-        });
-      },
-      // 角丸のカスタマイズ
-      style: SegmentedButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0), // 角の丸みを数値で指定（0にすると完全な四角）
-        ),
-        // padding: const EdgeInsets.all(0),
-
-        // 1. 内側の余白を調整
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        // 2. デフォルトの最小高さ（40px）を解除する
-        minimumSize: Size.zero,
-        // 3. タップ領域の自動拡張（上下の48px確保）を無効にする
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        // 任意：視覚的な密度を最も詰めた状態にする
-        visualDensity: VisualDensity.compact,
-      ),
+      onSelectionChanged: (value) => _updateSort(field: value.first),
+      style: _segmentedButtonStyle,
     );
   }
 
@@ -367,29 +374,8 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
         ButtonSegment(value: SortDirection.descending, label: Text('降順'),),
       ],
       selected: {_sortDirection},
-      onSelectionChanged: (value) {
-        setState(() {
-          _sortDirection = value.first;
-          widget.onSortChanged(_sortMode, _sortDirection);
-        });
-      },
-      // 角丸のカスタマイズ
-      style: SegmentedButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0), // 角の丸みを数値で指定（0にすると完全な四角）
-        ),
-        // padding: const EdgeInsets.all(0),
-
-        // 1. 内側の余白を0にする
-        // padding: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        // 2. デフォルトの最小高さ（40px）を解除する
-        minimumSize: Size.zero,
-        // 3. タップ領域の自動拡張（上下の48px確保）を無効にする
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        // 任意：視覚的な密度を最も詰めた状態にする
-        visualDensity: VisualDensity.compact,
-      ),
+      onSelectionChanged: (value) => _updateSort(direction: value.first),
+      style: _segmentedButtonStyle,
     );
   }
 }
