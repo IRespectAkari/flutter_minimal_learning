@@ -163,7 +163,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     // 表示条件を足した時にここに反映させれば、一括で週間關係の全てに反映される
     List<Task> filteredTasks = widget.tasks
         .where((task) => _selectedTags.isEmpty || _selectedTags.any((tag) => task.hasTag(tag)))
-        .where((task) => !task.hasTag("memo"))// TODO: 強制的にメモを非表示にしてるのをなんとかする！
+        // .where((task) => !task.hasTag("memo"))// TODO: 強制的にメモを非表示にしてるのをなんとかする！
         .where((task) => _isShowCompletedTask ? true : !task.isCompleted)
         .toList();
 
