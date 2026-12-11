@@ -42,9 +42,9 @@ class _CalendarPageState extends State<CalendarPage> {
 
   // todo: ドロワーから各種表示設定を切替可能にしたい
   // 講義を表示するか
-  bool _isShowCourse = true;
+  final bool _isShowCourse = true;
   // 完了タスクを表示するか
-  bool _isShowCompleted = false;
+  final bool _isShowCompleted = false;
 
   @override
   void initState() {

@@ -201,7 +201,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
 
               ElevatedButton(
                 onPressed: () {
-                  String? recurrenceValue = null;
+                  String? recurrenceValue;
 
                   if(_recurrentWeekly) {
                     recurrenceValue = "weekly";
