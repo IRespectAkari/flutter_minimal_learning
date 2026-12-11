@@ -309,13 +309,31 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
           for (int dayIndex = startIndex; dayIndex < endIndex; dayIndex++)
             Expanded(
               child: DayColumn(
-                events: tasks
-                    .where((e) => e.startTime.weekday % 7 == dayIndex)
-                    .where((e) =>
-                      (sunday.add(Duration(days: dayIndex)).day == e.startTime.day) ||
-                      e.recurrence == "weekly"
-                    )
-                    .toList(),
+                events: tasks.where((e) {
+                  final today = DateTime(
+                    sunday.year,
+                    sunday.month,
+                    sunday.day + dayIndex,
+                  );
+                  final start = e.startTime;
+
+                  // 1. 曜日で絞り込み（日曜=0 ～ 土曜=6）
+                  if (start.weekday % 7 != dayIndex) {
+                    return false;
+                  }
+
+                  // 時刻を除いた開始日
+                  final startDate = DateTime(start.year, start.month, start.day);
+
+                  // 2. 開始日が今日
+                  final startIsToday = startDate == today;
+
+                  // 3. 毎週繰り返し、かつ開始日が今日以前
+                  final weeklyHasStarted =
+                      e.recurrence == 'weekly' && !startDate.isAfter(today);
+
+                  return startIsToday || weeklyHasStarted;
+                }).toList(),
                 hourHeight: hourHeight,
                 scheduleHeight: scheduleHeight,
                 pixelsPerMinute: pixelsPerMinute,
