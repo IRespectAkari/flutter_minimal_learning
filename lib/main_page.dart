@@ -168,7 +168,7 @@ class _MainPageState extends State<MainPage> {
             onSelected: _createAddTaskHandler(
               draftTask: Task.draft(
                 tags: {'memo'},
-                status: TaskStatus.completed,
+                // status: TaskStatus.completed,
                 startTime: DateTime.now(),
                 endTime: DateTime.now(),
               ),
