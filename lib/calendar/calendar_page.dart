@@ -262,6 +262,8 @@ class _CalendarPageState extends State<CalendarPage> {
   // を返す
   List<Task> _getTasksForDate(DateTime date) {
     return widget.tasks
+        // todo: ドロワーから完了タスクの表示を切替可能にしたい
+        .where((task) => !task.isCompleted)
         .where((task) {
           final isSameDate =
               task.startTime.year == date.year &&
