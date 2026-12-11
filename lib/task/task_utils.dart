@@ -32,3 +32,33 @@ List<Task> getTasksForDate(List<Task> tasks, DateTime date) {
       return aMinutes.compareTo(bMinutes);
     });
 }
+
+enum TaskSortField {
+  endTime,
+  startTime;
+}
+enum SortDirection {
+  ascending,
+  descending,
+}
+
+int compareTasks(
+    Task a,
+    Task b,
+    TaskSortField field,
+    SortDirection direction,
+    ) {
+  final aTime = field == TaskSortField.startTime
+      ? a.startTime
+      : a.endTime;
+
+  final bTime = field == TaskSortField.startTime
+      ? b.startTime
+      : b.endTime;
+
+  final result = aTime.compareTo(bTime);
+
+  return direction == SortDirection.ascending
+      ? result
+      : -result;
+}

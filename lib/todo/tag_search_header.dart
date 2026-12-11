@@ -2,6 +2,7 @@
 import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
+import 'package:flutter_minimal_learning/task/task_utils.dart';
 
 class TagSearchHeader extends StatefulWidget {
   final Set<Tag> tags;
@@ -11,6 +12,7 @@ class TagSearchHeader extends StatefulWidget {
   final ValueChanged<String?> onTagSelected;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<TaskStatusFilter> onStateSelected;
+  final Function(TaskSortField, SortDirection) onSortChanged;
 
   const TagSearchHeader({
     super.key,
@@ -21,6 +23,7 @@ class TagSearchHeader extends StatefulWidget {
     required this.onTagSelected,
     required this.onSearchChanged,
     required this.onStateSelected,
+    required this.onSortChanged,
   });
 
   @override
@@ -29,6 +32,8 @@ class TagSearchHeader extends StatefulWidget {
 
 class _TagSearchHeaderState extends State<TagSearchHeader> {
   bool _isSearching = false;
+  TaskSortField _sortMode = TaskSortField.endTime;
+  SortDirection _sortDirection = SortDirection.ascending;
 
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
@@ -78,6 +83,9 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
 
         // タグ一覧
         _buildTagList(),
+
+        // ソート
+        _buildSortButtons(),
       ],
     );
   }
@@ -307,4 +315,81 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
 
   }
 
+  Widget _buildSortButtons() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start, // 左詰め（デフォルト値なので省略も可）
+      spacing: 2.0, // 要素間の隙間（gap）
+      children: [
+        sortFieldButton(),
+        sortDirectionButton(),
+      ]
+    );
+  }
+
+  SegmentedButton<TaskSortField> sortFieldButton() {
+    return SegmentedButton<TaskSortField>(
+      showSelectedIcon: false,
+      segments: const [
+        ButtonSegment(value: TaskSortField.startTime, label: Text('開始時刻'),),
+        ButtonSegment(value: TaskSortField.endTime, label: Text('終了時刻'),),
+      ],
+      selected: {_sortMode},
+      onSelectionChanged: (value) {
+        setState(() {
+          _sortMode = value.first;
+          widget.onSortChanged(_sortMode, _sortDirection);
+        });
+      },
+      // 角丸のカスタマイズ
+      style: SegmentedButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0), // 角の丸みを数値で指定（0にすると完全な四角）
+        ),
+        // padding: const EdgeInsets.all(0),
+
+        // 1. 内側の余白を調整
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        // 2. デフォルトの最小高さ（40px）を解除する
+        minimumSize: Size.zero,
+        // 3. タップ領域の自動拡張（上下の48px確保）を無効にする
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        // 任意：視覚的な密度を最も詰めた状態にする
+        visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
+
+  SegmentedButton<SortDirection> sortDirectionButton() {
+    return SegmentedButton<SortDirection>(
+      showSelectedIcon: false,
+      segments: const [
+        ButtonSegment(value: SortDirection.ascending, label: Text('昇順'),),
+        ButtonSegment(value: SortDirection.descending, label: Text('降順'),),
+      ],
+      selected: {_sortDirection},
+      onSelectionChanged: (value) {
+        setState(() {
+          _sortDirection = value.first;
+          widget.onSortChanged(_sortMode, _sortDirection);
+        });
+      },
+      // 角丸のカスタマイズ
+      style: SegmentedButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0), // 角の丸みを数値で指定（0にすると完全な四角）
+        ),
+        // padding: const EdgeInsets.all(0),
+
+        // 1. 内側の余白を0にする
+        // padding: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        // 2. デフォルトの最小高さ（40px）を解除する
+        minimumSize: Size.zero,
+        // 3. タップ領域の自動拡張（上下の48px確保）を無効にする
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        // 任意：視覚的な密度を最も詰めた状態にする
+        visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
 }

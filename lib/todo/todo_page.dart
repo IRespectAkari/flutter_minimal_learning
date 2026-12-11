@@ -3,6 +3,7 @@ import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_minimal_learning/task/task.dart';
+import 'package:flutter_minimal_learning/task/task_utils.dart';
 import 'package:flutter_minimal_learning/todo/tag_search_header.dart';
 import 'package:flutter_minimal_learning/todo/todo_drawer.dart';
 import 'package:flutter_minimal_learning/todo/todo_list.dart';
@@ -33,6 +34,9 @@ class _TodoPageState extends State<TodoPage> {
   String searchQuery = '';
   Set<String> selectedTags = {};
   TaskStatusFilter selectedState = TaskStatusFilter.todo;
+
+  TaskSortField sortField = TaskSortField.endTime;
+  SortDirection sortDirection = SortDirection.ascending;
 
   Future<void> _confirmAndArchive(List<Task> tasks) async {
     final result = await showDialog<bool>(
@@ -99,6 +103,9 @@ class _TodoPageState extends State<TodoPage> {
         .where((task) => selectedTags.isEmpty || selectedTags.every((tag) => task.hasTag(tag)))
         .where((task) => selectedState.matches(task.status))
         .toList();
+
+    filteredTasks.sort((a, b) => compareTasks(a, b, sortField, sortDirection));
+
 
     final completedTasks = widget.tasks
         .where((task) => task.status == TaskStatus.completed)
@@ -219,6 +226,12 @@ class _TodoPageState extends State<TodoPage> {
       onStateSelected: (state) {
         setState(() {
           selectedState = state;
+        });
+      },
+      onSortChanged: (field, direction) {
+        setState(() {
+          sortField = field;
+          sortDirection = direction;
         });
       },
     );
