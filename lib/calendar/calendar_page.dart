@@ -130,7 +130,7 @@ class _CalendarPageState extends State<CalendarPage> {
   Future<String?> _onDateTappedInCalendar(DateTime date) async {
     debugPrint("calendar_page: 日付をタップしたよ$date");
 
-    final List<Task> todaysTask = _getTasksForDate2(date);
+    final List<Task> todaysTask = _getTasksForDate(date);
 
     final result = await showDialog<String>(
       context: context,
@@ -182,7 +182,7 @@ class _CalendarPageState extends State<CalendarPage> {
       },
     );
 
-    debugPrint(await result);
+    debugPrint(result);
     return result;
   }
 
@@ -222,7 +222,7 @@ class _CalendarPageState extends State<CalendarPage> {
               ),
 
               // その日の予定を表示
-            ..._getTasksForDate2(date).map((task) {
+            ..._getTasksForDate(date).map((task) {
                 return Container(
                   margin: const EdgeInsets.symmetric(vertical: 1),
                   padding: const EdgeInsets.symmetric(
@@ -250,19 +250,6 @@ class _CalendarPageState extends State<CalendarPage> {
                   ),
                 );
               }),
-              // // その日の予定を表示
-              // ..._getTasksForDate2(date)
-              //     .map((task) => Text(
-              //       task.title,
-              //       maxLines: 1,
-              //       overflow: TextOverflow.clip,
-              //       style: const TextStyle(
-              //         fontSize: 12,
-              //         height: 1.3,
-              //         color: Colors.black87,
-              //       ),
-              //     ),
-              // ),
             ],
           ),
         ),
@@ -270,18 +257,27 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  // (開始日が一致 || (毎週繰り返し && 曜日が一致))するTaskを返す
-  List<Task> _getTasksForDate2(DateTime date) {
+  // 開始日が一致 するTaskと、
+  // 開始日以降の繰り返し && (毎週繰り返し && 曜日が一致) || 毎日繰り返し) するTask
+  // を返す
+  List<Task> _getTasksForDate(DateTime date) {
     return widget.tasks
         .where((task) {
-          final isSameDate = task.startTime.year == date.year &&
+          final isSameDate =
+              task.startTime.year == date.year &&
               task.startTime.month == date.month &&
               task.startTime.day == date.day;
+
+          final isDaily = task.recurrence == "daily";
+
           final isWeekly =
               task.recurrence == "weekly" &&
               task.startTime.weekday == date.weekday;
 
-          return isSameDate || isWeekly;
+          final isAfterStart = !date.isBefore(DateUtils.dateOnly(task.startTime));
+          final isRecurrenceTask = isAfterStart && (isDaily || isWeekly);
+
+          return isSameDate || isRecurrenceTask;
         })
         .where((task) => _isCourseShow ? true : !task.hasTag('course'))
         .toList()
@@ -290,19 +286,6 @@ class _CalendarPageState extends State<CalendarPage> {
         final bMinutes = b.startTime.hour * 60 + b.startTime.minute;
         return aMinutes.compareTo(bMinutes);
       });
-  }
-
-  // 開始日が一致するTask（講義を除く）を表示
-  List<Task> _getTasksForDate(DateTime date) {
-    return widget.tasks.where((task) {
-      // まずは開始日が一致する予定だけを表示する。
-      return task.startTime.year == date.year &&
-          task.startTime.month == date.month &&
-          task.startTime.day == date.day;
-    })
-    .where((task) => _isCourseShow ? true : !task.hasTag('course'))
-    .toList()
-    ..sort((a, b) => a.startTime.compareTo(b.startTime));
   }
 
   // 年月を更新するメソッド
