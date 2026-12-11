@@ -76,7 +76,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
   Future<void> _loadSettings() async {
     final showWeekend = await getShowWeekend();
-    final showCompletedTask = await getShowCompletedTask_cal();
+    final showCompletedTask = await getShowCompletedTaskCal();
 
     if (!mounted) return;
 

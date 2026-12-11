@@ -75,7 +75,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Future<void> _loadSettings() async {
-    final showCompletedTask = await getShowCompletedTask_cal();
+    final showCompletedTask = await getShowCompletedTaskCal();
     final showCourse = await getShowCourse();
 
     if (!mounted) return;
@@ -389,7 +389,7 @@ class _CalendarPageState extends State<CalendarPage> {
     });
 
     // ② SharedPreferencesに保存する
-    await setShowCompletedTask_cal(value);
+    await setShowCompletedTaskCal(value);
   }
 
   /// ドロワーでの表示設定の更新を受け付ける

@@ -2,8 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String _keyFontSize = 'font_size';
 const String _keyShowWeekend = 'show_weekend';
-const String _keyShowCompletedTask_inCalendar = 'show_completedTask_cal';
-const String _keyShowCompletedTask_inWeekSchedule = 'show_completedTask_we';
+const String _keyShowCompletedTaskInCalendar = 'show_completedTask_cal';
+const String _keyShowCompletedTaskInWeekSchedule = 'show_completedTask_we';
 const String _keyPageScrollMass = 'page_scroll_mass';
 const String _keyPageScrollStiffness = 'page_scroll_stiffness';
 const String _keyPageScrollRatio = 'page_scroll_ratio';
@@ -59,24 +59,24 @@ Future<void> setShowWeekend(bool value) async {
   await prefs.setBool(_keyShowWeekend, value);
 }
 
-Future<bool> getShowCompletedTask_cal() async {
+Future<bool> getShowCompletedTaskCal() async {
   final prefs = await SharedPreferences.getInstance();
-  return prefs.getBool(_keyShowCompletedTask_inCalendar) ?? true;
+  return prefs.getBool(_keyShowCompletedTaskInCalendar) ?? true;
 }
 
-Future<void> setShowCompletedTask_cal(bool value) async {
+Future<void> setShowCompletedTaskCal(bool value) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setBool(_keyShowCompletedTask_inCalendar, value);
+  await prefs.setBool(_keyShowCompletedTaskInCalendar, value);
 }
 
 Future<bool> getShowCompletedTaskWeek() async {
   final prefs = await SharedPreferences.getInstance();
-  return prefs.getBool(_keyShowCompletedTask_inWeekSchedule) ?? true;
+  return prefs.getBool(_keyShowCompletedTaskInWeekSchedule) ?? true;
 }
 
 Future<void> setShowCompletedTaskWeek(bool value) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setBool(_keyShowCompletedTask_inWeekSchedule, value);
+  await prefs.setBool(_keyShowCompletedTaskInWeekSchedule, value);
 }
 
 Future<bool> getShowCourse() async {
