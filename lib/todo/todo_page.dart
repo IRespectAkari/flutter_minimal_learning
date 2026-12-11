@@ -91,7 +91,7 @@ class _TodoPageState extends State<TodoPage> {
   @override
   Widget build(BuildContext context) {
     final taskList = widget.tasks
-        .where((task) => !task.hasTag('AutoSet-course'))
+        .where((task) => !task.hasTag('course'))
         .toList();
 
     final filteredTasks = taskList

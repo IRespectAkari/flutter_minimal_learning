@@ -47,6 +47,7 @@ class _CalendarDrawerState extends State<CalendarDrawer> {
       children: [
         _buildTag(Tag(id: '', title: 'すべて')),
         ...widget.tags
+            // todo: 除外せず、「講義を表示」と連動させてなんとかする！
             .where((t) => t.id != "course")
             .map((tag) => _buildTag(tag)),
       ],

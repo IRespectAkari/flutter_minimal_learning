@@ -376,7 +376,7 @@ class _CalendarPageState extends State<CalendarPage> {
   List<Task> getCalendarTasksForDate(List<Task> tasks, DateTime date) {
     return getTasksForDate(tasks, date)
         .where((task) => selectedTags.isEmpty || selectedTags.any((tag) => task.hasTag(tag)))
-        .where((task) => _isShowCourse ? true : !task.hasTag("AutoSet-course"))
+        .where((task) => _isShowCourse ? true : !task.hasTag("course"))
         .where((task) => _isShowCompletedTask ? true : !task.isCompleted)
         .toList();
   }
@@ -394,6 +394,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   /// ドロワーでの表示設定の更新を受け付ける
   Future<void> _onShowCourse(bool value) async {
+    debugPrint(_isShowCourse ? "t" : "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
     // ① 画面上の状態を先に変更する
     setState(() {
       _isShowCourse = value;

@@ -46,7 +46,7 @@ class _TimetablePageState extends State<TimetablePage> {
   List<Task> getCoursesAt(int period, int day) {
     return widget.tasks
         .where((task) =>
-          task.hasTag('AutoSet-course')
+          task.hasTag('course')
           && task.startTime.weekday == day + 1
           && task.details['period'] == (period + 1).toString()
         ).toList();
@@ -149,7 +149,7 @@ class _TimetablePageState extends State<TimetablePage> {
         time[2],
         time[3],
       ),
-      tags: {'AutoSet-course'},
+      tags: {'course'},
       details: {
         'weekday': (day + 1).toString(),
         'period': (period + 1).toString(),
