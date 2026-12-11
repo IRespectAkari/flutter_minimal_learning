@@ -244,11 +244,10 @@ class _CalendarPageState extends State<CalendarPage> {
         vertical: 1,
       ),
       decoration: BoxDecoration(
+        color: task.isAllDay ? Colors.lightBlueAccent.withValues(alpha: 0.25) : null,
         border: Border.all(
-          color: task.isAllDay
-              ? Colors.blue
-              : Colors.grey,
-          width: task.isAllDay ? 1.5 : 0.8,
+          color: task.isAllDay ? Colors.lightBlueAccent : Colors.grey,
+          width: 0.8,
         ),
         borderRadius: BorderRadius.circular(4),
       ),
@@ -256,9 +255,10 @@ class _CalendarPageState extends State<CalendarPage> {
         task.title,
         maxLines: 1,
         overflow: TextOverflow.clip,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           height: 1.3,
+          // color: task.isAllDay ? Colors.white70 : Colors.black87,
           color: Colors.black87,
         ),
       ),
