@@ -28,7 +28,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
   late bool _isAllDay;
   late Set<String> _selectedTags;
   late Task _draftTask;
-  late bool _recurrent;
+  late bool _recurrentWeekly;
+  late bool _recurrentDaily;
   // late Set<String> _allTags;
 
   @override
@@ -43,7 +44,8 @@ class _AddTaskPageState extends State<AddTaskPage> {
     _startTime = _draftTask.startTime;
     _endTime = _draftTask.endTime;
     _isAllDay = widget.initialTask?.isAllDay ?? false;
-    _recurrent = false;
+    _recurrentWeekly = false;
+    _recurrentDaily = false;
     // _selectedTags = widget.initialTask?.tags ?? [];
     final initialTask = widget.initialTask;
     if (initialTask != null) {
@@ -162,10 +164,26 @@ class _AddTaskPageState extends State<AddTaskPage> {
 
               SwitchListTile(
                 title: const Text('繰り返し（毎週）'),
-                value: _recurrent,
+                value: _recurrentWeekly,
                 onChanged: (value) {
                   setState(() {
-                    _recurrent = value;
+                    if(_recurrentDaily && value) {
+                      _recurrentDaily = false;
+                    }
+                    _recurrentWeekly = value;
+                  });
+                },
+              ),
+
+              SwitchListTile(
+                title: const Text('繰り返し（毎日）'),
+                value: _recurrentDaily,
+                onChanged: (value) {
+                  setState(() {
+                    if(_recurrentWeekly && value) {
+                      _recurrentWeekly = false;
+                    }
+                    _recurrentDaily = value;
                   });
                 },
               ),
@@ -183,6 +201,14 @@ class _AddTaskPageState extends State<AddTaskPage> {
 
               ElevatedButton(
                 onPressed: () {
+                  String? recurrenceValue = null;
+
+                  if(_recurrentWeekly) {
+                    recurrenceValue = "weekly";
+                  }else if(_recurrentDaily) {
+                    recurrenceValue = "daily";
+                  }
+
                   final task = _draftTask.copyWith(
                     title: titleController.text,
                     description: descriptionController.text,
@@ -190,7 +216,7 @@ class _AddTaskPageState extends State<AddTaskPage> {
                     endTime: _endTime,
                     isAllDay: _isAllDay,
                     tags: _selectedTags,
-                    recurrence: _recurrent ? "weekly" : null,
+                    recurrence: recurrenceValue,
                   );
 
                   Navigator.pop<Task>(context, task);
