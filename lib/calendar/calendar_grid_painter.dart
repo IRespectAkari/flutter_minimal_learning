@@ -138,7 +138,7 @@ class CalendarGridPainter extends CustomPainter {
           text: '${date.month}月',
           style: TextStyle(
             color: monthLabelColor,
-            fontSize: 65,
+            fontSize: 95,
             fontWeight: FontWeight.w500,
           ),
         ),

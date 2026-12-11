@@ -331,6 +331,7 @@ class _MainPageState extends State<MainPage> {
           },
         ),
 
+      // カレンダー画面がごちゃ付きやすいから、ごちゃつかない場所にも表示しておくべき
       AppPage.calendar => Text('${_displayedMonth.year}年${_displayedMonth.month}月',),
 
     };

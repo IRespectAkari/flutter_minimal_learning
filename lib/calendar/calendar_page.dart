@@ -110,7 +110,7 @@ class _CalendarPageState extends State<CalendarPage> {
               cellHeight: _cellHeight,
               lineColor: const Color(0xFF555568),
               monthBoundaryColor: const Color(0xFF7A7A7A),
-              monthLabelColor: const Color(0xFFA6A6A6),
+              monthLabelColor: const Color(0x59A6A6A6),
               // 下はダークモード用に残しておく
               // monthBoundaryColor: const Color(0xFFD6A52B),
               // monthLabelColor: const Color(0xFFD6A52B),
