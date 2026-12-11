@@ -8,6 +8,7 @@ import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/weekSchedule/day_column.dart';
 import 'package:flutter_minimal_learning/weekSchedule/week_schedule_drawer.dart';
+import 'package:flutter_minimal_learning/weekSchedule/task_detail_dialog.dart';
 
 const double _timeRulerWidth = 32;
 
@@ -331,6 +332,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
                   _navigateToAddTaskPage(dayDate, draft);
                 },
+                onEventTap: _showTaskDetails,
               ),
             ),
         ],
@@ -365,7 +367,15 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
     await widget.onTaskAdded(task);
   }
-}
+
+  void _showTaskDetails(Task task) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return TaskDetailDialog(task: task);
+      },
+    );
+  }}
 
 
 class _IntervalSnapScrollPhysics extends ScrollPhysics {

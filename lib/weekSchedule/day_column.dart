@@ -30,6 +30,7 @@ class DayColumn extends StatefulWidget {
     this.snapMinutes = 15, // 何分単位でスナップするか（例: 15分）
     this.minDurationMinutes = 30, // 最小の予定時間（例: 30分）
     required this.onCreateEvent,
+    required this.onEventTap,
   });
 
   final List<Task> events;
@@ -43,6 +44,7 @@ class DayColumn extends StatefulWidget {
   final int snapMinutes;
   final int minDurationMinutes;
   final ValueChanged<CreateEventDraft> onCreateEvent;
+  final ValueChanged<Task> onEventTap;
 
   @override
   State<DayColumn> createState() => _DayColumnState();
@@ -135,7 +137,10 @@ class _DayColumnState extends State<DayColumn> {
       height: (eventBottom - eventTop) * widget.pixelsPerMinute,
       left: 2,
       right: 2,
-      child: _EventCard(event: task),
+      child: _EventCard(
+        event: task,
+        onTap: () => widget.onEventTap(task),
+      ),
     );
   }
 
@@ -292,9 +297,13 @@ class _GridPainter extends CustomPainter {
 
 /// 予定カード
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event});
+  const _EventCard({
+    required this.event,
+    required this.onTap,
+  });
 
   final Task event;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -314,57 +323,61 @@ class _EventCard extends StatelessWidget {
     Color cardColor = isCourse ? courseColor : tagColorTable[event.tags.first]
         ?? Color(0xFFBC7171);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 1),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-          color: cardColor.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(5),
-          border: Border.all(
-            color: isCourse ? const Color(0xFF000000) : cardColor,
-            width: isCourse ? 2 : 1.5,
-          )
-      ),
-      clipBehavior: Clip.hardEdge,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (isCourse) ...[
-            Container(
-              height: 2,
-              decoration: const BoxDecoration(color: Color(0xFF1976D2)),
-            ),
-
-            const SizedBox(width: 3), // 縦線と講義の間隔
-          ],
-
-          Expanded(
-            child: Text(
-              event.title,
-              style: TextStyle(
-                fontSize: 12,
-                color: const Color(0xFF30343B),
-                fontWeight:
-                isCourse ? FontWeight.bold : FontWeight.normal,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 1),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+            color: cardColor.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(5),
+            border: Border.all(
+              color: isCourse ? const Color(0xFF000000) : cardColor,
+              width: isCourse ? 2 : 1.5,
+            )
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (isCourse) ...[
+              Container(
+                height: 2,
+                decoration: const BoxDecoration(color: Color(0xFF1976D2)),
               ),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 4,
-            ),
-          )
-        ],
-      ),
 
-      // child: Text(
-      //   event.title,
-      //   style: TextStyle(
-      //     fontSize: 9,
-      //     color: const Color(0xFF30343B),
-      //     fontWeight:
-      //     event.isCourse ? FontWeight.bold : FontWeight.normal,
-      //   ),
-      //   overflow: TextOverflow.ellipsis,
-      //   maxLines: 4,
-      // ),
+              const SizedBox(width: 3), // 縦線と講義の間隔
+            ],
+
+            Expanded(
+              child: Text(
+                event.title,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: const Color(0xFF30343B),
+                  fontWeight:
+                  isCourse ? FontWeight.bold : FontWeight.normal,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 4,
+              ),
+            )
+          ],
+        ),
+
+        // child: Text(
+        //   event.title,
+        //   style: TextStyle(
+        //     fontSize: 9,
+        //     color: const Color(0xFF30343B),
+        //     fontWeight:
+        //     event.isCourse ? FontWeight.bold : FontWeight.normal,
+        //   ),
+        //   overflow: TextOverflow.ellipsis,
+        //   maxLines: 4,
+        // ),
+      ),
     );
   }
 }
