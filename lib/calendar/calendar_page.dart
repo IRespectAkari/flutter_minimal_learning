@@ -1,5 +1,6 @@
 
 import 'package:flutter_minimal_learning/tag/tag.dart';
+import 'package:flutter_minimal_learning/task/task_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/calendar/calendar_drawer.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
@@ -39,7 +40,11 @@ class _CalendarPageState extends State<CalendarPage> {
 
   static const _weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
-  bool _isCourseShow = true;
+  // todo: ドロワーから各種表示設定を切替可能にしたい
+  // 講義を表示するか
+  bool _isShowCourse = true;
+  // 完了タスクを表示するか
+  bool _isShowCompleted = false;
 
   @override
   void initState() {
@@ -130,7 +135,7 @@ class _CalendarPageState extends State<CalendarPage> {
   Future<String?> _onDateTappedInCalendar(DateTime date) async {
     debugPrint("calendar_page: 日付をタップしたよ$date");
 
-    final List<Task> todaysTask = _getTasksForDate(date);
+    final List<Task> todaysTask = getCalendarTasksForDate(widget.tasks, date);
 
     final result = await showDialog<String>(
       context: context,
@@ -222,34 +227,8 @@ class _CalendarPageState extends State<CalendarPage> {
               ),
 
               // その日の予定を表示
-            ..._getTasksForDate(date).map((task) {
-                return Container(
-                  margin: const EdgeInsets.symmetric(vertical: 1),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: task.isAllDay
-                          ? Colors.blue
-                          : Colors.grey,
-                      width: task.isAllDay ? 1.5 : 0.8,
-                    ),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    task.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      height: 1.3,
-                      color: Colors.black87,
-                    ),
-                  ),
-                );
-              }),
+              ...getCalendarTasksForDate(widget.tasks, date)
+                .map((task) => _buildTaskContainer(task)),
             ],
           ),
         ),
@@ -257,37 +236,33 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  // 開始日が一致 するTaskと、
-  // 開始日以降の繰り返し && (毎週繰り返し && 曜日が一致) || 毎日繰り返し) するTask
-  // を返す
-  List<Task> _getTasksForDate(DateTime date) {
-    return widget.tasks
-        // todo: ドロワーから完了タスクの表示を切替可能にしたい
-        .where((task) => !task.isCompleted)
-        .where((task) {
-          final isSameDate =
-              task.startTime.year == date.year &&
-              task.startTime.month == date.month &&
-              task.startTime.day == date.day;
-
-          final isDaily = task.recurrence == "daily";
-
-          final isWeekly =
-              task.recurrence == "weekly" &&
-              task.startTime.weekday == date.weekday;
-
-          final isAfterStart = !date.isBefore(DateUtils.dateOnly(task.startTime));
-          final isRecurrenceTask = isAfterStart && (isDaily || isWeekly);
-
-          return isSameDate || isRecurrenceTask;
-        })
-        .where((task) => _isCourseShow ? true : !task.hasTag('course'))
-        .toList()
-      ..sort((a, b) {
-        final aMinutes = a.startTime.hour * 60 + a.startTime.minute;
-        final bMinutes = b.startTime.hour * 60 + b.startTime.minute;
-        return aMinutes.compareTo(bMinutes);
-      });
+  Container _buildTaskContainer(Task task) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 3,
+        vertical: 1,
+      ),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: task.isAllDay
+              ? Colors.blue
+              : Colors.grey,
+          width: task.isAllDay ? 1.5 : 0.8,
+        ),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        task.title,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+        style: const TextStyle(
+          fontSize: 12,
+          height: 1.3,
+          color: Colors.black87,
+        ),
+      ),
+    );
   }
 
   // 年月を更新するメソッド
@@ -357,5 +332,12 @@ class _CalendarPageState extends State<CalendarPage> {
         ),
       ),
     );
+  }
+
+  List<Task> getCalendarTasksForDate(List<Task> tasks, DateTime date) {
+    return getTasksForDate(tasks, date)
+        .where((task) => _isShowCourse ? true : !task.hasTag("course"))
+        .where((task) => _isShowCompleted ? true : !task.isCompleted)
+        .toList();
   }
 }
