@@ -336,8 +336,9 @@ class _CalendarPageState extends State<CalendarPage> {
 
   List<Task> getCalendarTasksForDate(List<Task> tasks, DateTime date) {
     return getTasksForDate(tasks, date)
-        .where((task) => _isShowCourse ? true : !task.hasTag("course"))
-        .where((task) => _isShowCompleted ? true : !task.isCompleted)
+        .where((task) => selectedTags.isEmpty || selectedTags.any((tag) => task.hasTag(tag)))
+        .where((task) => _isShowCourse ? true : !task.hasTag("AutoSet-course"))
+        .where((task) => _isShowCompletedTask ? true : !task.isCompleted)
         .toList();
   }
 }

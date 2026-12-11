@@ -42,7 +42,7 @@ Task createCourseTask({
     description: memo,
     startTime: classDate(weekday, time[0], time[1]),
     endTime: classDate(weekday, time[2], time[3]),
-    tags: {'course'},
+    tags: {"AutoSet-course"},
     details: {
       'room': room,
       'teacher': teacher,

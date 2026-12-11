@@ -323,8 +323,9 @@ class _EventCard extends StatelessWidget {
       'work': Color(0xFFFF7C87),
       'club': Color(0xFF80FFF6),
       'memo': Color(0xFFDDDDDD),
+      'course': Color(0xFFAA5C5C),
     };
-    bool isCourse = event.hasTag("course");
+    bool isCourse = event.hasTag("AutoSet-course");
     Color cardColor = isCourse ? courseColor : tagColorTable[event.tags.first]
         ?? Color(0xFFBC7171);
 
