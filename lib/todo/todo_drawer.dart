@@ -31,7 +31,10 @@ class _TodoDrawerState extends State<TodoDrawer> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.tags.map((tag) => _buildTag(tag)).toList(),
+      children: widget.tags
+          // todo: 除外せず、「講義を表示」と連動させてなんとかする！
+          .where((t) => t.id != "course")
+          .map((tag) => _buildTag(tag)).toList(),
     );
   }
 

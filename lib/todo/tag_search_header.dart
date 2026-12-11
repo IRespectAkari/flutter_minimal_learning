@@ -103,7 +103,10 @@ class _TagSearchHeaderState extends State<TagSearchHeader> {
               spacing: 6,
               children: [
                 _buildTag(Tag(id: "", title: "すべて")),
-                ...widget.tags.map((tag) => _buildTag(tag)),
+                ...widget.tags
+                    // todo: 除外せず、「講義を表示」と連動させてなんとかする！
+                    .where((t) => t.id != "course")
+                    .map((tag) => _buildTag(tag)),
               ],
             ),
           ),
