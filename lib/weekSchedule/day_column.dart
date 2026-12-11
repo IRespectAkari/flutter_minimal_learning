@@ -29,6 +29,7 @@ class DayColumn extends StatefulWidget {
     required this.currentTime,
     this.snapMinutes = 15, // 何分単位でスナップするか（例: 15分）
     this.minDurationMinutes = 30, // 最小の予定時間（例: 30分）
+    required this.onCreateEvent,
   });
 
   final List<Task> events;
@@ -41,6 +42,7 @@ class DayColumn extends StatefulWidget {
   final DateTime currentTime;
   final int snapMinutes;
   final int minDurationMinutes;
+  final ValueChanged<CreateEventDraft> onCreateEvent;
 
   @override
   State<DayColumn> createState() => _DayColumnState();
@@ -121,24 +123,7 @@ class _DayColumnState extends State<DayColumn> {
       endMinutes: range.$2,
     );
 
-    _navigateToCreateEventPage(draft);
-  }
-
-  void _navigateToCreateEventPage(CreateEventDraft draft) {
-    // TODO: 実際のイベント入力画面ができたら置き換える
-    debugPrint(
-      'CreateEventPageへ遷移: start=${draft.startMinutes}, end=${draft.endMinutes}',
-    );
-
-    // 遷移イメージ:
-    // Navigator.of(context).push(
-    //   MaterialPageRoute(
-    //     builder: (_) => CreateEventPage(
-    //       startMinutes: draft.startMinutes,
-    //       endMinutes: draft.endMinutes,
-    //     ),
-    //   ),
-    // );
+    widget.onCreateEvent(draft);
   }
 
   Widget _buildEventItem(Task task) {

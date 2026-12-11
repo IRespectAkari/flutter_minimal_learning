@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter_minimal_learning/tag/tag_data.dart';
+import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:flutter_minimal_learning/task/task_utils.dart';
+import 'package:flutter_minimal_learning/todo/add_task_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_minimal_learning/option/settings_api.dart';
 import 'package:flutter_minimal_learning/task/task.dart';
@@ -23,14 +24,16 @@ const int _initialVisibleHours = 10; // 初期表示で見せる時間幅: 8時�
 /// 週間スケジュール画面
 class WeekSchedulePage extends StatefulWidget {
   final List<Task> tasks;
-  final Map<String, String> tags;
+  final Set<Tag> tags;
   final DateTime? sunday;
+  final Future<void> Function(Task task) onTaskAdded;
 
   const WeekSchedulePage({
     super.key,
     required this.tasks,
     required this.tags,
     this.sunday,
+    required this.onTaskAdded,
   });
 
   @override
@@ -181,7 +184,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
 
     return Scaffold(
       endDrawer: WeekScheduleDrawer(
-        tags: defaultTags,
+        tags: widget.tags,
         selectedTags: _selectedTags,
         isShowWeekend: _isShowWeekend,
         isSettingsLoaded: _settingsLoaded,
@@ -323,11 +326,44 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
                 endMinutesLimit: _endMinutesLimit,
                 hours: _hours,
                 currentTime: _currentTime,
+                onCreateEvent: (CreateEventDraft draft) {
+                  final dayDate = sunday.add(Duration(days: dayIndex));
+
+                  _navigateToAddTaskPage(dayDate, draft);
+                },
               ),
             ),
         ],
       ),
     );
+  }
+
+  Future<void> _navigateToAddTaskPage(DateTime date, CreateEventDraft draft) async {
+    final baseDate = DateTime(date.year, date.month, date.day);
+
+    final taskDraft = Task.draft(
+      startTime: baseDate.add(
+        Duration(minutes: draft.startMinutes),
+      ),
+      endTime: baseDate.add(
+        Duration(minutes: draft.endMinutes),
+      ),
+    );
+
+    final task = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddTaskPage(
+          allTags: widget.tags,
+          initialTask: taskDraft,
+        ),
+      ),
+    );
+
+    if (task == null || task.title.trim().isEmpty) {
+      return;
+    }
+
+    await widget.onTaskAdded(task);
   }
 }
 
