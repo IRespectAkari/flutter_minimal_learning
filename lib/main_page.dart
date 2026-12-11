@@ -355,6 +355,7 @@ class _MainPageState extends State<MainPage> {
         tags: _tags,
         sunday: _selectedWeekStart,
         onTaskAdded: _addTask,
+        onTaskDeleted: _deleteTask,
       ),
 
       AppPage.timetable => TimetablePage(

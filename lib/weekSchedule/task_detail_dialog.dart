@@ -5,9 +5,11 @@ class TaskDetailDialog extends StatelessWidget {
   const TaskDetailDialog({
     super.key,
     required this.task,
+    required this.onDelete,
   });
 
   final Task task;
+  final Future<void> Function(Task task) onDelete;
 
   String _formatDate(DateTime date) {
     return '${date.year}/${date.month.toString().padLeft(2, '0')}/'
@@ -82,6 +84,15 @@ class TaskDetailDialog extends StatelessWidget {
       ),
 
       actions: [
+        TextButton.icon(
+          onPressed: () => _confirmDelete(context),
+          icon: const Icon(Icons.delete_outline),
+          label: const Text('削除'),
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+        ),
+
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('閉じる'),
@@ -107,5 +118,36 @@ class TaskDetailDialog extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('予定を削除しますか？'),
+        content: Text('「${task.title}」を削除します。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: const Text('削除'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    await onDelete(task);
+
+    if (context.mounted) {
+      Navigator.pop(context);
+    }
   }
 }
