@@ -405,12 +405,7 @@ class _IntervalSnapScrollPhysics extends ScrollPhysics {
 
     final Tolerance tolerance = toleranceFor(position);
     final double target = _getTargetPixels(position, velocity);
-    debugPrint(
-      '[Snap] '
-          'pixels: ${position.pixels.toStringAsFixed(1)}, '
-          'velocity: ${velocity.toStringAsFixed(1)}, '
-          'target: ${target.toStringAsFixed(1)}',
-    );
+
     // 目標位置との差が許容範囲内ならアニメーション不要
     // すでに目標位置にピタッと止まっている場合はアニメーション不要
     // if (target == position.pixels) {
