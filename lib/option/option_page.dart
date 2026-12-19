@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_minimal_learning/app_page.dart';
+import 'package:flutter_minimal_learning/option/settings_api.dart';
+
 enum DrawerMode {
   swipe(
     "スワイプで開く",
@@ -40,6 +43,23 @@ class OptionPage extends StatefulWidget {
 
 class _OptionPageState extends State<OptionPage> {
   DrawerMode? _drawerMode = DrawerMode.button;
+  AppPage? _initialPage = AppPage.calendar;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  Future<void> loadData() async {
+    AppPage loadedPage = await getInitialPage();
+
+    setState(() {
+      _initialPage = loadedPage;
+      _isLoading = false;
+    });
+  }
 
   // SnackBar表示
   void _showMessage(BuildContext context, String message) {
@@ -140,8 +160,22 @@ class _OptionPageState extends State<OptionPage> {
     });
   }
 
+  void _changeInitialPage(AppPage? page) {
+    if (page == null) return;
+
+    setState(() {
+      _initialPage = page;
+      setInitialPage(page);
+      _isLoading = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('設定'),
@@ -222,6 +256,71 @@ class _OptionPageState extends State<OptionPage> {
           ),
 
           const SizedBox(height: 24),
+
+          // 初期表示ページ設定
+          Text(
+            '初期表示ページ設定',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+
+          const SizedBox(height: 8),
+
+          Card(
+            child: RadioGroup<AppPage>(
+              groupValue: _initialPage,
+              onChanged: _changeInitialPage,
+              child: Column(
+                children: AppPage.values
+                    .map((page) {
+                      return RadioListTile(
+                        secondary: Icon(page.icon),
+                        activeColor: Colors.blue,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(page.title),
+                        value: page,
+                      );
+                    }).toList(),
+                // children: [
+                //   // スワイプで開く
+                //   RadioListTile(
+                //     secondary: Icon(DrawerMode.swipe.iconData),
+                //     activeColor: Colors.blue,
+                //     controlAffinity: ListTileControlAffinity.leading,
+                //     title: Text(DrawerMode.swipe.title),
+                //     subtitle: Text(DrawerMode.swipe.subtitle),
+                //     value: AppPage.calendar,
+                //     enabled: false,
+                //   ),
+                //
+                //   Divider(height: 1),
+                //
+                //   // ボタンで開く
+                //   RadioListTile(
+                //     secondary: Icon(DrawerMode.button.iconData),
+                //     activeColor: Colors.blue,
+                //     controlAffinity: ListTileControlAffinity.leading,
+                //     title: Text(DrawerMode.button.title),
+                //     subtitle: Text(DrawerMode.button.subtitle),
+                //     value: DrawerMode.button,
+                //     enabled: false,
+                //   ),
+                //
+                //   Divider(height: 1),
+                //
+                //   // 両方
+                //   RadioListTile(
+                //     secondary: Icon(DrawerMode.both.iconData),
+                //     activeColor: Colors.blue,
+                //     controlAffinity: ListTileControlAffinity.leading,
+                //     title: Text(DrawerMode.both.title),
+                //     subtitle: Text(DrawerMode.both.subtitle),
+                //     value: DrawerMode.both,
+                //     enabled: false,
+                //   ),
+                // ],
+              ),
+            ),
+          ),
 
           // ドロワー表示設定
           Text(

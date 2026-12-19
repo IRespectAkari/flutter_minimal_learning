@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter_minimal_learning/app_page.dart';
+
 const String _keyFontSize = 'font_size';
 const String _keyShowWeekend = 'show_weekend';
 const String _keyShowCompletedTaskInCalendar = 'show_completedTask_cal';
@@ -8,6 +10,7 @@ const String _keyPageScrollMass = 'page_scroll_mass';
 const String _keyPageScrollStiffness = 'page_scroll_stiffness';
 const String _keyPageScrollRatio = 'page_scroll_ratio';
 const String _keyShowCourse = 'show_course';
+const String _initialPageKey = 'initial_page';
 
 Future<double> getPageScrollMass() async {
   final prefs = await SharedPreferences.getInstance();
@@ -89,3 +92,17 @@ Future<void> setShowCourse(bool value) async {
   await prefs.setBool(_keyShowCourse, value);
 }
 
+Future<void> setInitialPage(AppPage page) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_initialPageKey, page.name);
+}
+
+Future<AppPage> getInitialPage() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getString(_initialPageKey);
+
+  return AppPage.values.firstWhere(
+    (page) => page.name == saved,
+    orElse: () => AppPage.calendar,
+  );
+}

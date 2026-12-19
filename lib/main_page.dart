@@ -1,22 +1,28 @@
-import 'package:flutter_minimal_learning/calendar/calendar_month_data.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter_minimal_learning/app_page.dart';
+
 import 'package:flutter_minimal_learning/option/page_scroll_settings.dart';
+import 'package:flutter_minimal_learning/option/settings_api.dart';
+import 'package:flutter_minimal_learning/option/option_page.dart';
+
 import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:flutter_minimal_learning/tag/tag_data.dart';
-import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_minimal_learning/radialAction/radial_action.dart';
 import 'package:flutter_minimal_learning/radialAction/radial_action_button.dart';
 
 import 'package:flutter_minimal_learning/task/task.dart';
 import 'package:flutter_minimal_learning/task/task_data.dart';
 import 'package:flutter_minimal_learning/task/task_database.dart';
-import 'package:flutter_minimal_learning/todo/add_task_page.dart';
 
+import 'package:flutter_minimal_learning/todo/add_task_page.dart';
 import 'package:flutter_minimal_learning/todo/todo_page.dart';
 
 import 'package:flutter_minimal_learning/weekSchedule/week_schedule_page.dart';
 import 'package:flutter_minimal_learning/timetable/timetable_page.dart';
 import 'package:flutter_minimal_learning/calendar/calendar_page.dart';
-import 'package:flutter_minimal_learning/option/option_page.dart';
+import 'package:flutter_minimal_learning/calendar/calendar_month_data.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -25,21 +31,10 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-enum AppPage {
-  calendar("カレンダー", Icons.calendar_month),
-  weekSchedule("週間スケジュール", Icons.calendar_view_week),
-  timetable("時間割", Icons.grid_view),
-  todo("タスク", Icons.checklist);
-  // settings("設定", Icons.settings);
-
-  final String title;
-  final IconData icon;
-
-  const AppPage(this.title, this.icon);
-}
 
 class _MainPageState extends State<MainPage> {
-  final PageController _pageController = PageController();
+  // final PageController _pageController = PageController();
+  late final PageController _pageController;
   int _currentIndex = 0;
   bool _isAnimatingByTap = false;
   AppPage _selectedPage = AppPage.calendar;
@@ -80,7 +75,7 @@ class _MainPageState extends State<MainPage> {
   //   'memo': "メモ",
   //   "course": "講義",
   // };
-  final List<String> _defaultDropdownlist = const ["1年後期", "2年前期", "2年後期"];
+  final List<String> _defaultDropdownList = const ["1年後期", "2年前期", "2年後期"];
 
 
   List<Task> _tasks = [];
@@ -113,12 +108,14 @@ class _MainPageState extends State<MainPage> {
       // SQLiteから現在のタスク一覧を取得
       final loadedTasks = await database.getTasks();
 
+      final AppPage initialPage = (await getInitialPage());
+
       if (!mounted) return;
 
       setState(() {
         _tasks = loadedTasks;
         _tags = _defaultTags;
-        _dropdownList = _defaultDropdownlist;
+        _dropdownList = _defaultDropdownList;
         _selectedTerm = _dropdownList[0];
         _isLoading = false;
         final now = DateTime.now();
@@ -175,6 +172,9 @@ class _MainPageState extends State<MainPage> {
             ),
           ),
         ];
+        _pageController = PageController(initialPage: initialPage.index);
+        _currentIndex = initialPage.index;
+        _selectedPage = initialPage;
       });
     } catch (e) {
       if (!mounted) return;
