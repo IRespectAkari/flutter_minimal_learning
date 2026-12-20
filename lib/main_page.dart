@@ -466,19 +466,16 @@ class _MainPageState extends State<MainPage> {
 
       drawer: Drawer(
         elevation: 16,
-        child: Container(
-          // color: Colors.redAccent,
-          child: ListView(
-            children: <Widget>[
-              DrawerHeader(child: Text("へっだぁ")),
-              ListTile(title: Text("めにゅーで開いた時"), onTap: ()=>Navigator.pop(context),),
-              ListTile(title: Text("ぼたんで開いた時"), onTap: ()=>Navigator.pop(context),),
+        child: ListView(
+          children: <Widget>[
+            DrawerHeader(child: Text("へっだぁ")),
+            ListTile(title: Text("めにゅーで開いた時"), onTap: ()=>Navigator.pop(context),),
+            ListTile(title: Text("ぼたんで開いた時"), onTap: ()=>Navigator.pop(context),),
 
-              ListTile(title: Text("現在のページを起動時ページに設定"), onTap: () => setInitialPage(_selectedPage)),
+            ListTile(title: Text("現在のページを起動時ページに設定"), onTap: () => setInitialPage(_selectedPage)),
 
-              UserAccountsDrawerHeader(accountName: Text("大空あかり"), accountEmail: Text("z2251503@std.kiis.ac.jp"))
-            ],
-          ),
+            UserAccountsDrawerHeader(accountName: Text("大空あかり"), accountEmail: Text("z2251503@std.kiis.ac.jp"))
+          ],
         ),
       ),
 

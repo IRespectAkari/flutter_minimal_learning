@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_minimal_learning/tag/tag.dart';
 import 'package:flutter_minimal_learning/tag/tag_data.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,18 @@ class TodoItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var displayUnderline = true;
+
+    double rate = getRate(task.startTime);
+    Color rateColor;
+    if (rate < 0.5) {
+      rateColor = Colors.blue;
+    }else if (rate < 0.8) {
+      rateColor = Colors.orange;
+    }else {
+      rateColor = Colors.red;
+    }
+
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -31,36 +45,60 @@ class TodoItem extends StatelessWidget {
         side: const BorderSide(color: Colors.lightBlueAccent),
       ),
 
-      child: ListTile(
-        // controlAffinity: ListTileControlAffinity.leading,
-        // contentPadding: EdgeInsets.zero,
-        // contentPadding: EdgeInsets.all(8),
-        contentPadding: EdgeInsets.fromLTRB(8, 4, 8, 4),
-        visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
-        dense: true,
-        minTileHeight: 0,
-        minVerticalPadding: 3,
+      // 2. 外枠の角丸に沿って子要素を切り抜く
+      clipBehavior: Clip.antiAlias,
 
-        title: Text(task.title),
-        subtitle: Wrap(
-          children: task.tags
-              .map((id) => defaultTags.where((t) => t.id == id).firstOrNull?.title)
-              .nonNulls
-              .map((title) => _createTag(title))
-              .toList(),
-          // children: task.tags
-          //   .map((key) => tags[key])
-          //   .whereType<String>()
-          //   .map((tag) => _createTag(tag))
-          //   .toList(),
-        ),
-        // subtitle: Text(
-        //   task.tags.join(' · '),
-        //   maxLines: 1,
-        //   overflow: TextOverflow.ellipsis,
-        // ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _showDetailDialog(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            // controlAffinity: ListTileControlAffinity.leading,
+            // contentPadding: EdgeInsets.zero,
+            // contentPadding: EdgeInsets.all(8),
+            contentPadding: EdgeInsets.fromLTRB(8, 4, 8, 4),
+            visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+            dense: true,
+            minTileHeight: 0,
+            minVerticalPadding: 3,
+
+            title: Text(task.title),
+            subtitle: Wrap(
+              children: task.tags
+                  .map((id) => defaultTags.where((t) => t.id == id).firstOrNull?.title)
+                  .nonNulls
+                  .map((title) => _createTag(title))
+                  .toList(),
+              // children: task.tags
+              //   .map((key) => tags[key])
+              //   .whereType<String>()
+              //   .map((tag) => _createTag(tag))
+              //   .toList(),
+            ),
+            // subtitle: Text(
+            //   task.tags.join(' · '),
+            //   maxLines: 1,
+            //   overflow: TextOverflow.ellipsis,
+            // ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showDetailDialog(context),
+          ),
+
+          // 3. 左端から指定した割合（%）で線を引く
+          if (displayUnderline)
+            Align(
+            alignment: Alignment.centerLeft, // 左端基準にする
+            child: FractionallySizedBox(
+              // widthFactor: 0.7, // 0.0 〜 1.0 で割合を指定（0.7 = 70%）
+              widthFactor: rate, // 0.0 〜 1.0 で割合を指定（0.7 = 70%）
+              child: Container(
+                height: 4.0, // 線の太さ（高さ）
+                // color: Colors.blue, // 線の色
+                color: rateColor, // 線の色
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -271,5 +309,22 @@ class TodoItem extends StatelessWidget {
     String minute = minutes > 0 ? "$minutes分" : "";
 
     return "あと$day$hour$minute";
+  }
+
+  double getRate(DateTime time) {
+    final base = Duration(hours: 1).inMinutes;
+
+    var now = DateTime.now();
+    var diff = time.difference(now).inMinutes;
+
+    final double rate = min(1, max(0, (base - diff) / base));
+
+debugPrint("A $time:${rate.toString()}");
+
+    // 残り30分で残り2割
+    // 残り3時間で残り5割
+    // 残り10時間で残り8割
+
+    return rate;
   }
 }
