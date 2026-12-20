@@ -85,7 +85,7 @@ class TaskDetailDialog extends StatelessWidget {
 
       actions: [
         TextButton.icon(
-          onPressed: () => _confirmDelete(context),
+          onPressed: () => _confirmUpdate(context),
           icon: const Icon(Icons.check),
           label: Text(task.isCompleted ? "未完了" : "完了"),
           style: TextButton.styleFrom(
@@ -120,7 +120,7 @@ class TaskDetailDialog extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context) async {
+  Future<void> _confirmUpdate(BuildContext context) async {
     String txt = task.isCompleted ? "未完了" : "完了";
 
     final confirmed = await showDialog<bool>(
