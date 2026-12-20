@@ -28,7 +28,9 @@ class WeekSchedulePage extends StatefulWidget {
   final Set<Tag> tags;
   final DateTime? sunday;
   final Future<void> Function(Task task) onTaskAdded;
-  final Future<void> Function(Task task) onTaskDeleted;
+  // final Future<void> Function(Task task) onTaskDeleted;
+  // final Future<void> Function(Task task) onArchiveTasks;
+  final Future<void> Function(Task task) onUpdateTasks;
 
   const WeekSchedulePage({
     super.key,
@@ -36,7 +38,9 @@ class WeekSchedulePage extends StatefulWidget {
     required this.tags,
     this.sunday,
     required this.onTaskAdded,
-    required this.onTaskDeleted,
+    // required this.onTaskDeleted,
+    // required this.onArchiveTasks,
+    required this.onUpdateTasks,
   });
 
   @override
@@ -376,7 +380,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
       builder: (context) {
         return TaskDetailDialog(
           task: task,
-          onDelete: widget.onTaskDeleted,
+          onUpdate: widget.onUpdateTasks,
         );
       },
     );

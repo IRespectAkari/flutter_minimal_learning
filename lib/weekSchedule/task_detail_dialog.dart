@@ -5,11 +5,11 @@ class TaskDetailDialog extends StatelessWidget {
   const TaskDetailDialog({
     super.key,
     required this.task,
-    required this.onDelete,
+    required this.onUpdate,
   });
 
   final Task task;
-  final Future<void> Function(Task task) onDelete;
+  final Future<void> Function(Task task) onUpdate;
 
   String _formatDate(DateTime date) {
     return '${date.year}/${date.month.toString().padLeft(2, '0')}/'
@@ -86,8 +86,8 @@ class TaskDetailDialog extends StatelessWidget {
       actions: [
         TextButton.icon(
           onPressed: () => _confirmDelete(context),
-          icon: const Icon(Icons.delete_outline),
-          label: const Text('削除'),
+          icon: const Icon(Icons.check),
+          label: Text(task.isCompleted ? "未完了" : "完了"),
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.error,
           ),
@@ -121,11 +121,13 @@ class TaskDetailDialog extends StatelessWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
+    String txt = task.isCompleted ? "未完了" : "完了";
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('予定を削除しますか？'),
-        content: Text('「${task.title}」を削除します。'),
+        title: Text('予定を$txtにしますか？'),
+        content: Text('「${task.title}」を$txtします。'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -136,7 +138,7 @@ class TaskDetailDialog extends StatelessWidget {
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('削除'),
+            child: Text(txt),
           ),
         ],
       ),
@@ -144,7 +146,11 @@ class TaskDetailDialog extends StatelessWidget {
 
     if (confirmed != true) return;
 
-    await onDelete(task);
+    // 完了状態の変更
+    final updatedTask = task.copyWith(
+      status: task.isCompleted ? TaskStatus.todo : TaskStatus.completed,
+    );
+    await onUpdate(updatedTask);
 
     if (context.mounted) {
       Navigator.pop(context);
