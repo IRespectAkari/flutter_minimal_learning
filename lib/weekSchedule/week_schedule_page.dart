@@ -73,7 +73,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     _loadSettings();
 
     _clockTimer = Timer.periodic(
-      const Duration(minutes: 1),
+      const Duration(seconds: 10),
       (_) {
         if(mounted){
           setState(() {
