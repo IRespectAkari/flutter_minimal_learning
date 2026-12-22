@@ -47,7 +47,7 @@ class WeekSchedulePage extends StatefulWidget {
   State<WeekSchedulePage> createState() => _WeekSchedulePageState();
 }
 
-class _WeekSchedulePageState extends State<WeekSchedulePage> {
+class _WeekSchedulePageState extends State<WeekSchedulePage> with WidgetsBindingObserver {
   static const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
   late final ScrollController _verticalScrollController;
@@ -71,6 +71,8 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     super.initState();
     _verticalScrollController = ScrollController();
     _loadSettings();
+
+    WidgetsBinding.instance.addObserver(this);
 
     _clockTimer = Timer.periodic(
       const Duration(seconds: 10),
@@ -97,11 +99,29 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     });
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // フォアグラウンド復帰
+      _clockTimer?.cancel();
+
+      setState(() {
+        _currentTime = DateTime.now();
+      });
+    }else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden){
+      // バックグラウンド移行
+      _clockTimer?.cancel();
+    }
+  }
+
 
   @override
   void dispose() {
     _verticalScrollController.dispose();
+
+    WidgetsBinding.instance.removeObserver(this);
     _clockTimer?.cancel();
+
     super.dispose();
   }
 
