@@ -215,7 +215,7 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
         child: Column(
           children: [
             // 固定表示する曜日・日付ヘッダー（縦スクロールの邪魔をしないよう上部に固定）
-            _buildDayHeader(sunday),
+            _buildDayHeader(sunday, today),
 
             // 時刻目盛り（0〜24時）と日〜土の7列を一緒に縦スクロールする領域
             Expanded(
@@ -265,9 +265,11 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
     );
   }
 
-  Widget _buildDayHeader(DateTime sunday) {
+  Widget _buildDayHeader(DateTime sunday, DateTime today) {
     int startIndex = _isShowWeekend ? 0 : 1;
     int endIndex = _isShowWeekend ? weekdays.length : weekdays.length - 1;
+
+    Color todayColor = Color(0xFFAFD4FF);
 
     return Row(
       children: [
@@ -277,8 +279,9 @@ class _WeekSchedulePageState extends State<WeekSchedulePage> {
             child: Container(
               height: 36,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF3F5F7),
+              decoration: BoxDecoration(
+                color: (sunday.add(Duration(days: i)).day == today.day)
+                    ? todayColor : Color(0xFFF3F5F7),
                 border: Border(
                   bottom: BorderSide(color: Color(0xFFD0D5DA)),
                 ),
